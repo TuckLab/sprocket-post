@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sprocket-post-v1';
+const CACHE_NAME = 'sprocket-post-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',

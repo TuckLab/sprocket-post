@@ -204,17 +204,24 @@
     .stage-frame {
       position: relative;
       width: 100%;
-      height: 100%;
-      max-width: calc((100dvh - 168px) * 960 / 560);
+      height: auto;
       aspect-ratio: 960 / 560;
+      max-width: 100%;
       max-height: 100%;
       border-radius: 14px;
       overflow: hidden;
-      background: #132836;
+      background: #102433;
       border: 2px solid #594a33;
       box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.5),
         inset 0 0 0 1px rgba(248, 216, 142, 0.22);
+    }
+
+    body.portrait-mode .stage-frame {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 12px;
     }
 
     #stage {
@@ -223,6 +230,80 @@
       height: 100%;
       touch-action: none;
       cursor: default;
+    }
+
+    /* CAMERA ZOOM / FIT PILL (PORTRAIT & ZOOMED VIEW) */
+    .cam-bar {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 13;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    body.portrait-mode .cam-bar,
+    .cam-bar.visible {
+      display: flex;
+    }
+    .cam-pill {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(15, 30, 41, 0.88);
+      border: 1px solid rgba(231, 181, 90, 0.55);
+      color: var(--cream);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      backdrop-filter: blur(5px);
+    }
+    .cam-pill.active {
+      background: rgba(231, 181, 90, 0.24);
+      border-color: var(--brass-hi);
+      color: var(--brass-hi);
+    }
+
+    /* PORTRAIT DOCKED PART INSPECTOR / TIP BAR */
+    .portrait-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 4px 8px;
+      background: linear-gradient(180deg, #192f3e, #12232f);
+      border: 1px solid #355468;
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    body.portrait-mode .portrait-bar {
+      display: flex;
+    }
+    .portrait-bar .pb-tip {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .portrait-bar .pb-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+    .portrait-bar .pb-controls.hidden,
+    .portrait-bar .pb-tip.hidden { display: none; }
+    .portrait-bar .pc-btn {
+      padding: 6px 8px;
+      font-size: 11.5px;
     }
 
     /* FLOATING HINT BANNER */
@@ -695,6 +776,80 @@
     }
     .help-box p { margin: 0; font-size: 12.5px; color: #c7d9e3; }
 
+    body.portrait-mode .app {
+      grid-template-rows: auto 1fr auto auto;
+      padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 6px;
+    }
+    body.portrait-mode .topbar {
+      padding: 6px 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    body.portrait-mode .brand-group {
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 6px;
+    }
+    body.portrait-mode .brand-title { display: none; }
+    body.portrait-mode .brand-mark { width: 28px; height: 28px; }
+    body.portrait-mode .level-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      min-width: 0;
+      max-width: 100%;
+      flex: 0 1 auto;
+      gap: 5px;
+    }
+    body.portrait-mode .hud-group {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      gap: 5px;
+    }
+    body.portrait-mode .stat-chip.hide-sm { display: none !important; }
+    .stat-chip.hidden { display: none !important; }
+    body.portrait-mode .stat-chip { padding: 4px 6px; font-size: 11px; gap: 4px; }
+    body.portrait-mode .icon-btn { width: 28px; height: 28px; font-size: 13px; flex-shrink: 0; }
+    body.portrait-mode #btn-ghost { display: none; }
+    body.portrait-mode .part-controls { display: none !important; }
+    body.portrait-mode .dock {
+      flex-direction: column;
+      padding: 6px 7px;
+      gap: 6px;
+    }
+    body.portrait-mode .toolbox {
+      width: 100%;
+      gap: 6px;
+    }
+    body.portrait-mode .tool-card {
+      min-width: 66px;
+      height: 54px;
+      padding: 4px 6px;
+    }
+    body.portrait-mode .run-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto auto auto 1fr;
+      gap: 6px;
+    }
+    body.portrait-mode .run-btn {
+      height: 46px;
+      min-width: 0;
+      width: 100%;
+      font-size: 14px;
+    }
+    body.portrait-mode .speed-btn,
+    body.portrait-mode .clear-btn {
+      height: 46px;
+      padding: 0 11px;
+    }
+    #btn-ghost-dock { display: none; }
+    body.portrait-mode #btn-ghost-dock {
+      display: inline-flex;
+      height: 46px;
+      padding: 0 10px;
+    }
+
     @media (max-width: 720px) {
       .app { padding: 4px 6px 6px; gap: 6px; }
       .topbar { padding: 6px 8px; gap: 6px; }
@@ -704,6 +859,19 @@
       .tool-card { min-width: 64px; height: 56px; }
       .run-btn { min-width: 88px; height: 50px; padding: 0 12px; font-size: 13.5px; }
       .speed-btn, .clear-btn { height: 50px; padding: 0 8px; }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .app { padding: 3px 8px 4px; gap: 4px; }
+      .topbar { padding: 4px 8px; border-radius: 9px; }
+      .brand-mark { width: 26px; height: 26px; }
+      .brand-title { font-size: 14px; }
+      .icon-btn { width: 28px; height: 28px; font-size: 13px; }
+      .dock { padding: 4px 7px; border-radius: 9px; }
+      .tool-card { min-width: 60px; height: 48px; padding: 3px 5px; }
+      .tool-card svg { width: 28px; height: 22px; }
+      .run-btn { height: 44px; min-width: 86px; font-size: 13px; }
+      .speed-btn, .clear-btn { height: 44px; padding: 0 8px; }
     }
   </style>
 </head>
@@ -747,6 +915,12 @@
       <div class="stage-frame" id="stage-frame">
         <canvas id="stage" width="960" height="560" aria-label="Sprocket Post rooftop contraption canvas"></canvas>
 
+        <div id="cam-bar" class="cam-bar">
+          <button id="btn-zoom" class="cam-pill" title="Toggle Close-Up Zoom / Fit Full Roof">
+            <span id="zoom-lbl">🔍 Zoom</span>
+          </button>
+        </div>
+
         <div id="hint-bar" class="hint-bar hidden">
           <span class="hint-tag">Hint</span>
           <span id="hint-text"></span>
@@ -785,12 +959,29 @@
       </div>
     </main>
 
+    <div id="portrait-bar" class="portrait-bar">
+      <div id="pb-tip" class="pb-tip">Drag parts onto roof • Tap 🔍 Zoom to close-up • Rotate for wide view</div>
+      <div id="pb-controls" class="pb-controls hidden">
+        <button id="pb-rot-l15" class="pc-btn">↺ 15°</button>
+        <button id="pb-rot-l5" class="pc-btn">↺ 5°</button>
+        <span id="pb-angle" class="pc-angle">0°</span>
+        <button id="pb-rot-r5" class="pc-btn">↻ 5°</button>
+        <button id="pb-rot-r15" class="pc-btn">↻ 15°</button>
+        <button id="pb-flip" class="pc-btn">⇄ Flip</button>
+        <button id="pb-del" class="pc-btn danger">✕</button>
+      </div>
+    </div>
+
     <footer class="dock">
       <div id="toolbox" class="toolbox" role="toolbar" aria-label="Contraption toolbox"></div>
       <div class="run-controls">
         <button id="btn-clear" class="clear-btn" title="Clear placed parts">
           <span>↺</span>
           <small>Clear</small>
+        </button>
+        <button id="btn-ghost-dock" class="speed-btn" title="Toggle Ghost Trail">
+          <span>◌</span>
+          <small>Ghost</small>
         </button>
         <button id="btn-speed" class="speed-btn" title="Toggle 1x / 2x Speed">
           <span id="speed-lbl">1×</span>
@@ -2299,6 +2490,19 @@
     const ctx = canvas.getContext('2d');
     const stageFrame = document.getElementById('stage-frame');
 
+    const stageWrap = document.querySelector('.stage-wrap');
+
+    const cam = {
+      viewW: WORLD_W,
+      viewH: WORLD_H,
+      dpr: 1,
+      baseScale: 1,
+      zoom: 1,
+      cx: WORLD_W * 0.5,
+      cy: WORLD_H * 0.5,
+      isPortrait: false,
+    };
+
     const state = {
       levelIdx: 0,
       isSandbox: false,
@@ -2314,7 +2518,10 @@
       particles: [],
       bgTime: 0,
       // Interaction drag state
-      drag: null, // { kind:'move'|'rotate'|'new', partId, offsetX, offsetY, startAngle }
+      drag: null, // { kind:'move'|'rotate'|'pan', ... }
+      pointers: new Map(),
+      pinch: null,
+      lastTapTime: 0,
       hoverPartId: null,
       nextPartUid: 1,
     };
@@ -2339,6 +2546,7 @@
     const elSpeedBtn = document.getElementById('btn-speed');
     const elSpeedLbl = document.getElementById('speed-lbl');
     const elGhostBtn = document.getElementById('btn-ghost');
+    const elGhostDockBtn = document.getElementById('btn-ghost-dock');
     const elSoundBtn = document.getElementById('btn-sound');
     const elDemoBtn = document.getElementById('btn-demo');
     const elHintBar = document.getElementById('hint-bar');
@@ -2348,6 +2556,17 @@
     const elPcRotL = document.getElementById('pc-rot-l');
     const elPcRotR = document.getElementById('pc-rot-r');
     const elPcFlip = document.getElementById('pc-flip');
+    const elCamBar = document.getElementById('cam-bar');
+    const elZoomBtn = document.getElementById('btn-zoom');
+    const elZoomLbl = document.getElementById('zoom-lbl');
+    const elPbTip = document.getElementById('pb-tip');
+    const elPbControls = document.getElementById('pb-controls');
+    const elPbAngle = document.getElementById('pb-angle');
+    const elPbRotL15 = document.getElementById('pb-rot-l15');
+    const elPbRotL5 = document.getElementById('pb-rot-l5');
+    const elPbRotR5 = document.getElementById('pb-rot-r5');
+    const elPbRotR15 = document.getElementById('pb-rot-r15');
+    const elPbFlip = document.getElementById('pb-flip');
     const elFailToast = document.getElementById('fail-toast');
     const elFailMsg = document.getElementById('fail-msg');
     const elWinOverlay = document.getElementById('win-overlay');
@@ -2366,11 +2585,14 @@
       state.selectedId = null;
       state.ghostTrails = [];
       state.particles = [];
+      cam.zoom = 1;
+      cam.cx = WORLD_W * 0.5;
+      cam.cy = WORLD_H * 0.5;
       elHintBar.classList.add('hidden');
       elFailToast.classList.add('hidden');
       elWinOverlay.classList.add('hidden');
       elDemoBtn.style.display = sandbox ? 'inline-grid' : 'none';
-      elChipPar.style.display = sandbox ? 'none' : 'inline-flex';
+      elChipPar.classList.toggle('hidden', sandbox);
       syncUI();
       buildToolbox();
     }
@@ -2419,8 +2641,8 @@
       const part = {
         id: 'u_' + (state.nextPartUid++),
         type,
-        x: inCanvas ? pt.x : WORLD_W * 0.5 + ((state.userParts.length * 29) % 120 - 60),
-        y: inCanvas ? pt.y : WORLD_H * 0.48 + ((state.userParts.length * 23) % 80 - 40),
+        x: inCanvas ? pt.x : Math.max(60, Math.min(WORLD_W - 60, cam.cx + ((state.userParts.length * 29) % 100 - 50))),
+        y: inCanvas ? pt.y : Math.max(60, Math.min(WORLD_H - 60, cam.cy + ((state.userParts.length * 23) % 70 - 35))),
         angle: 0,
         dir: 1,
       };
@@ -2473,8 +2695,15 @@
       elSpeedLbl.textContent = state.speed + '×';
       elSpeedBtn.classList.toggle('fast', state.speed > 1);
       elGhostBtn.classList.toggle('active', state.showGhost);
+      if (elGhostDockBtn) elGhostDockBtn.classList.toggle('fast', state.showGhost);
       elSoundBtn.classList.toggle('active', !sfx.muted);
       elSoundBtn.textContent = sfx.muted ? '🔇' : '🔊';
+
+      // Camera Zoom button state
+      const zoomed = cam.zoom > 1.08;
+      elZoomBtn.classList.toggle('active', zoomed);
+      elZoomLbl.textContent = zoomed ? '⊡ Fit' : '🔍 Zoom';
+      elCamBar.classList.toggle('visible', zoomed);
 
       updatePartControlsOverlay();
     }
@@ -2486,23 +2715,50 @@
 
     function updatePartControlsOverlay() {
       const p = getSelectedPart();
-      if (!p || state.drag) {
-        elPartControls.classList.add('hidden');
-        return;
-      }
-      const meta = TOOL_META[p.type] || {};
-      elPartControls.classList.remove('hidden');
-      const pxPct = (p.x / WORLD_W) * 100;
-      const pyPct = (Math.max(58, p.y - 46) / WORLD_H) * 100;
-      elPartControls.style.left = Math.max(14, Math.min(86, pxPct)) + '%';
-      elPartControls.style.top = Math.max(12, Math.min(88, pyPct)) + '%';
+      const draggingPart = state.drag && (state.drag.kind === 'move' || state.drag.kind === 'rotate');
 
-      const canRot = !!meta.rotatable;
-      elPcRotL.style.display = canRot ? 'inline-flex' : 'none';
-      elPcRotR.style.display = canRot ? 'inline-flex' : 'none';
-      elPcAngle.style.display = canRot ? 'inline-block' : 'none';
-      elPcAngle.textContent = Math.round((p.angle * 180) / Math.PI) + '°';
-      elPcFlip.style.display = meta.flippable ? 'inline-flex' : 'none';
+      // Portrait docked inspector bar
+      if (p && !draggingPart) {
+        const meta = TOOL_META[p.type] || {};
+        const canRot = !!meta.rotatable;
+        const degText = Math.round((p.angle * 180) / Math.PI) + '°';
+
+        elPbTip.classList.add('hidden');
+        elPbControls.classList.remove('hidden');
+        elPbRotL15.style.display = canRot ? 'inline-flex' : 'none';
+        elPbRotL5.style.display = canRot ? 'inline-flex' : 'none';
+        elPbRotR5.style.display = canRot ? 'inline-flex' : 'none';
+        elPbRotR15.style.display = canRot ? 'inline-flex' : 'none';
+        elPbAngle.style.display = canRot ? 'inline-block' : 'none';
+        elPbAngle.textContent = degText;
+        elPbFlip.style.display = meta.flippable ? 'inline-flex' : 'none';
+
+        // Floating pill on desktop/landscape positioned via camera worldToScreen
+        if (!cam.isPortrait) {
+          elPartControls.classList.remove('hidden');
+          const sp = worldToScreen(p.x, Math.max(46, p.y - 46));
+          const pxPct = (sp.x / Math.max(1, cam.viewW)) * 100;
+          const pyPct = (sp.y / Math.max(1, cam.viewH)) * 100;
+          elPartControls.style.left = Math.max(14, Math.min(86, pxPct)) + '%';
+          elPartControls.style.top = Math.max(12, Math.min(88, pyPct)) + '%';
+
+          elPcRotL.style.display = canRot ? 'inline-flex' : 'none';
+          elPcRotR.style.display = canRot ? 'inline-flex' : 'none';
+          elPcAngle.style.display = canRot ? 'inline-block' : 'none';
+          elPcAngle.textContent = degText;
+          elPcFlip.style.display = meta.flippable ? 'inline-flex' : 'none';
+        } else {
+          elPartControls.classList.add('hidden');
+        }
+      } else {
+        elPartControls.classList.add('hidden');
+        elPbControls.classList.add('hidden');
+        elPbTip.classList.remove('hidden');
+        const lv = currentLevel();
+        elPbTip.textContent = state.mode === 'run'
+          ? (cam.zoom > 1.08 ? 'Running in close-up • Drag sky to pan or tap ⊡ Fit' : `${lv.name} • Tap ■ EDIT anytime to tweak with Ghost Trail`)
+          : (cam.zoom > 1.08 ? 'Drag sky to pan • Drag parts to place • Tap ⊡ Fit' : 'Tap/drag parts onto roof • Tap 🔍 Zoom for close-up');
+      }
     }
 
     // ============================================================
@@ -2608,19 +2864,80 @@
     }
 
     // ============================================================
-    // POINTER & KEYBOARD INTERACTION (DESKTOP + TOUCH)
+    // CAMERA TRANSFORM & POINTER / TOUCH INTERACTION (DESKTOP + MOBILE)
     // ============================================================
+    function clampCamera() {
+      cam.zoom = Math.max(1, Math.min(2.4, cam.zoom));
+      const scale = cam.baseScale * cam.zoom;
+      const visW = cam.viewW / scale;
+      const visH = cam.viewH / scale;
+      if (visW >= WORLD_W) {
+        cam.cx = WORLD_W * 0.5;
+      } else {
+        const padX = visW * 0.5 - 24;
+        cam.cx = Math.max(padX, Math.min(WORLD_W - padX, cam.cx));
+      }
+      if (visH >= WORLD_H) {
+        cam.cy = WORLD_H * 0.5;
+      } else {
+        const padY = visH * 0.5 - 24;
+        cam.cy = Math.max(padY, Math.min(WORLD_H - padY, cam.cy));
+      }
+    }
+
+    function getCamTransform() {
+      clampCamera();
+      const scale = cam.baseScale * cam.zoom;
+      return {
+        scale,
+        offsetX: cam.viewW * 0.5 - cam.cx * scale,
+        offsetY: cam.viewH * 0.5 - cam.cy * scale,
+      };
+    }
+
+    function worldToScreen(wx, wy) {
+      const { scale, offsetX, offsetY } = getCamTransform();
+      return { x: wx * scale + offsetX, y: wy * scale + offsetY };
+    }
+
     function clientToWorld(cx, cy) {
       const rect = canvas.getBoundingClientRect();
+      const sx = cx - rect.left;
+      const sy = cy - rect.top;
+      const { scale, offsetX, offsetY } = getCamTransform();
       return {
-        x: ((cx - rect.left) / rect.width) * WORLD_W,
-        y: ((cy - rect.top) / rect.height) * WORLD_H,
+        x: (sx - offsetX) / scale,
+        y: (sy - offsetY) / scale,
       };
+    }
+
+    function toggleZoom(focusX, focusY) {
+      if (cam.zoom > 1.08) {
+        cam.zoom = 1;
+        cam.cx = WORLD_W * 0.5;
+        cam.cy = WORLD_H * 0.5;
+      } else {
+        // Choose a comfortable zoom that fills portrait height cleanly!
+        const fillHZoom = cam.viewH / Math.max(1, cam.baseScale * WORLD_H);
+        cam.zoom = Math.max(1.65, Math.min(2.15, fillHZoom * 0.96));
+        if (focusX !== undefined && focusY !== undefined) {
+          cam.cx = focusX;
+          cam.cy = focusY;
+        } else {
+          const sel = getSelectedPart();
+          const a = currentLevel().actors[0];
+          cam.cx = sel ? sel.x : (a ? a.x + 120 : WORLD_W * 0.5);
+          cam.cy = sel ? sel.y : (a ? a.y : WORLD_H * 0.5);
+        }
+      }
+      clampCamera();
+      sfx.play({ type: 'tick' });
+      syncUI();
     }
 
     function getRotateHandlePos(p) {
       const meta = TOOL_META[p.type] || {};
-      const dist = Math.max((meta.w || 60) * 0.5 + 26, 56);
+      const dist = Math.max((meta.w || 60) * 0.5 + 28, 58);
       return {
         x: p.x + Math.cos(p.angle) * dist,
         y: p.y + Math.sin(p.angle) * dist,
@@ -2629,8 +2946,10 @@
 
     function hitTestUserPart(wx, wy, p) {
       const meta = TOOL_META[p.type] || {};
+      const { scale } = getCamTransform();
+      const pad = Math.max(14, 22 / Math.max(0.3, scale));
       if (p.type === 'bumper') {
-        return Math.hypot(wx - p.x, wy - p.y) <= (meta.r || 22) + 12;
+        return Math.hypot(wx - p.x, wy - p.y) <= (meta.r || 22) + pad;
       }
       const cos = Math.cos(-(p.angle || 0));
       const sin = Math.sin(-(p.angle || 0));
@@ -2638,64 +2957,113 @@
       const dy = wy - p.y;
       const lx = dx * cos - dy * sin;
       const ly = dx * sin + dy * cos;
-      const hw = (meta.w || 60) * 0.5 + 14;
-      const hh = (meta.h || 24) * 0.5 + 16;
+      const hw = (meta.w || 60) * 0.5 + pad;
+      const hh = (meta.h || 24) * 0.5 + pad;
       return Math.abs(lx) <= hw && Math.abs(ly) <= hh;
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       sfx.unlock();
-      if (state.mode !== 'edit') return;
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // 2-finger pinch-to-zoom gesture!
+      if (state.pointers.size === 2) {
+        const pts = Array.from(state.pointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        state.drag = null;
+        state.pinch = {
+          startDist: Math.max(10, dist),
+          startZoom: cam.zoom,
+          worldMid: clientToWorld(midX, midY),
+        };
+        window.addEventListener('pointermove', onWindowPointerMove);
+        window.addEventListener('pointerup', onWindowPointerUp);
+        window.addEventListener('pointercancel', onWindowPointerUp);
+        return;
+      }
+
       const pt = clientToWorld(e.clientX, e.clientY);
+      const { scale } = getCamTransform();
+      const handleRadius = Math.max(18, 26 / Math.max(0.3, scale));
 
-      // 1. Check rotate handle of selected part first!
-      const sel = getSelectedPart();
-      if (sel && TOOL_META[sel.type]?.rotatable) {
-        const h = getRotateHandlePos(sel);
-        if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 18) {
-          e.preventDefault();
-          state.drag = { kind: 'rotate', partId: sel.id };
-          updatePartControlsOverlay();
-          window.addEventListener('pointermove', onWindowPointerMove);
-          window.addEventListener('pointerup', onWindowPointerUp);
-          return;
+      if (state.mode === 'edit') {
+        // 1. Check rotate handle of selected part first!
+        const sel = getSelectedPart();
+        if (sel && TOOL_META[sel.type]?.rotatable) {
+          const h = getRotateHandlePos(sel);
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= handleRadius) {
+            e.preventDefault();
+            state.drag = { kind: 'rotate', partId: sel.id };
+            updatePartControlsOverlay();
+            window.addEventListener('pointermove', onWindowPointerMove);
+            window.addEventListener('pointerup', onWindowPointerUp);
+            window.addEventListener('pointercancel', onWindowPointerUp);
+            return;
+          }
         }
+
+        // 2. Hit test placed user parts (top-most first)
+        for (let i = state.userParts.length - 1; i >= 0; i--) {
+          const p = state.userParts[i];
+          if (hitTestUserPart(pt.x, pt.y, p)) {
+            e.preventDefault();
+            state.selectedId = p.id;
+            state.drag = {
+              kind: 'move',
+              partId: p.id,
+              offsetX: p.x - pt.x,
+              offsetY: p.y - pt.y,
+              fromTool: false,
+              moved: false,
+            };
+            sfx.play({ type: 'tick' });
+            updatePartControlsOverlay();
+            window.addEventListener('pointermove', onWindowPointerMove);
+            window.addEventListener('pointerup', onWindowPointerUp);
+            window.addEventListener('pointercancel', onWindowPointerUp);
+            return;
+          }
+        }
+
+        // Clicked empty sky -> deselect & allow panning if zoomed in!
+        state.selectedId = null;
+        updatePartControlsOverlay();
       }
 
-      // 2. Hit test placed user parts (top-most first)
-      for (let i = state.userParts.length - 1; i >= 0; i--) {
-        const p = state.userParts[i];
-        if (hitTestUserPart(pt.x, pt.y, p)) {
-          e.preventDefault();
-          state.selectedId = p.id;
-          state.drag = {
-            kind: 'move',
-            partId: p.id,
-            offsetX: p.x - pt.x,
-            offsetY: p.y - pt.y,
-            fromTool: false,
-            moved: false,
-          };
-          sfx.play({ type: 'tick' });
-          updatePartControlsOverlay();
-          window.addEventListener('pointermove', onWindowPointerMove);
-          window.addEventListener('pointerup', onWindowPointerUp);
-          return;
-        }
+      // Double-tap empty sky toggles zoom on portrait/touch!
+      const now = performance.now();
+      if (cam.isPortrait && now - state.lastTapTime < 300) {
+        state.lastTapTime = 0;
+        toggleZoom(pt.x, pt.y);
+        return;
       }
+      state.lastTapTime = now;
 
-      // Clicked empty sky -> deselect
-      state.selectedId = null;
-      updatePartControlsOverlay();
+      // 1-finger pan on empty sky when zoomed in
+      if (cam.zoom > 1.02) {
+        e.preventDefault();
+        state.drag = {
+          kind: 'pan',
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          startCx: cam.cx,
+          startCy: cam.cy,
+        };
+        window.addEventListener('pointermove', onWindowPointerMove);
+        window.addEventListener('pointerup', onWindowPointerUp);
+        window.addEventListener('pointercancel', onWindowPointerUp);
+      }
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (state.mode !== 'edit' || state.drag) return;
+      if (state.mode !== 'edit' || state.drag || state.pinch) return;
       const pt = clientToWorld(e.clientX, e.clientY);
       const sel = getSelectedPart();
       if (sel && TOOL_META[sel.type]?.rotatable) {
         const h = getRotateHandlePos(sel);
-        if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 18) {
+        if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 20) {
           canvas.style.cursor = 'grab';
           state.hoverPartId = sel.id;
           return;
@@ -2709,11 +3077,40 @@
         }
       }
       state.hoverPartId = hit;
-      canvas.style.cursor = hit ? 'move' : 'default';
+      canvas.style.cursor = hit ? 'move' : (cam.zoom > 1.02 ? 'grab' : 'default');
     });
 
     function onWindowPointerMove(e) {
+      if (state.pointers.has(e.pointerId)) {
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (state.pinch && state.pointers.size >= 2) {
+        const pts = Array.from(state.pointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        cam.zoom = state.pinch.startZoom * (dist / state.pinch.startDist);
+        clampCamera();
+        const rect = canvas.getBoundingClientRect();
+        const scale = cam.baseScale * cam.zoom;
+        cam.cx = state.pinch.worldMid.x - ((midX - rect.left) - cam.viewW * 0.5) / scale;
+        cam.cy = state.pinch.worldMid.y - ((midY - rect.top) - cam.viewH * 0.5) / scale;
+        clampCamera();
+        syncUI();
+        return;
+      }
+
       if (!state.drag) return;
+
+      if (state.drag.kind === 'pan') {
+        const { scale } = getCamTransform();
+        cam.cx = state.drag.startCx - (e.clientX - state.drag.startClientX) / scale;
+        cam.cy = state.drag.startCy - (e.clientY - state.drag.startClientY) / scale;
+        clampCamera();
+        updatePartControlsOverlay();
+        return;
+      }
+
       const p = state.userParts.find((u) => u.id === state.drag.partId);
       if (!p) return;
       const pt = clientToWorld(e.clientX, e.clientY);
@@ -2737,13 +3134,18 @@
       }
     }
 
-    function onWindowPointerUp() {
-      window.removeEventListener('pointermove', onWindowPointerMove);
-      window.removeEventListener('pointerup', onWindowPointerUp);
-      if (state.drag) {
-        if (state.drag.kind === 'move') sfx.play({ type: 'place' });
-        state.drag = null;
-        updatePartControlsOverlay();
+    function onWindowPointerUp(e) {
+      if (e && e.pointerId !== undefined) state.pointers.delete(e.pointerId);
+      if (state.pointers.size < 2) state.pinch = null;
+      if (state.pointers.size === 0 || !state.pinch) {
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', onWindowPointerUp);
+        window.removeEventListener('pointercancel', onWindowPointerUp);
+        if (state.drag) {
+          if (state.drag.kind === 'move') sfx.play({ type: 'place' });
+          state.drag = null;
+          updatePartControlsOverlay();
+        }
       }
     }
 
@@ -2778,6 +3180,23 @@
     elPcRotR.addEventListener('click', () => rotateSelected(15));
     elPcFlip.addEventListener('click', () => flipSelected());
     document.getElementById('pc-del').addEventListener('click', () => deleteSelected());
+
+    // Portrait docked part inspector buttons
+    elPbRotL15.addEventListener('click', () => rotateSelected(-15));
+    elPbRotL5.addEventListener('click', () => rotateSelected(-5));
+    elPbRotR5.addEventListener('click', () => rotateSelected(5));
+    elPbRotR15.addEventListener('click', () => rotateSelected(15));
+    elPbFlip.addEventListener('click', () => flipSelected());
+    document.getElementById('pb-del').addEventListener('click', () => deleteSelected());
+
+    elZoomBtn.addEventListener('click', () => toggleZoom());
+    if (elGhostDockBtn) {
+      elGhostDockBtn.addEventListener('click', () => {
+        state.showGhost = !state.showGhost;
+        sfx.play({ type: 'tick' });
+        syncUI();
+      });
+    }
 
     elRunBtn.addEventListener('click', () => {
       if (state.mode === 'edit') startRun();
@@ -2953,31 +3372,42 @@
       ctx.restore();
     }
 
-    function drawBackground(t) {
-      // Golden-hour Parisian blueprint twilight sky
-      const sky = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-      sky.addColorStop(0, '#102433');
-      sky.addColorStop(0.52, '#1d3d4e');
-      sky.addColorStop(0.84, '#47555d');
-      sky.addColorStop(1, '#6f5547');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    function drawBackground(t, scale, offsetX, offsetY) {
+      // Extend twilight gradient across the full visible world bounds (no ugly letterbox bars!)
+      const leftX = -offsetX / scale - 20;
+      const topY = -offsetY / scale - 20;
+      const fullW = cam.viewW / scale + 40;
+      const fullH = cam.viewH / scale + 40;
 
-      // Warm horizon sun-glow
-      const glow = ctx.createRadialGradient(WORLD_W * 0.72, WORLD_H * 0.85, 20, WORLD_W * 0.72, WORLD_H * 0.85, 420);
+      const sky = ctx.createLinearGradient(0, Math.min(0, topY), 0, Math.max(WORLD_H, topY + fullH));
+      sky.addColorStop(0, '#0d1d29');
+      sky.addColorStop(0.25, '#102433');
+      sky.addColorStop(0.62, '#1d3d4e');
+      sky.addColorStop(0.84, '#47555d');
+      sky.addColorStop(1, '#58443b');
+      ctx.fillStyle = sky;
+      ctx.fillRect(leftX, topY, fullW, fullH);
+
+      // Warm horizon sun-glow anchored to the rooftop world
+      const glow = ctx.createRadialGradient(WORLD_W * 0.72, WORLD_H * 0.85, 20, WORLD_W * 0.72, WORLD_H * 0.85, 440);
       glow.addColorStop(0, 'rgba(244, 178, 96, 0.25)');
       glow.addColorStop(0.55, 'rgba(218, 126, 74, 0.10)');
       glow.addColorStop(1, 'rgba(218, 126, 74, 0)');
       ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.fillRect(leftX, topY, fullW, fullH);
 
-      // Subtle twinkling stars
+      // Subtle twinkling stars (in rooftop sky + upper portrait sky)
       for (const s of STARS) {
         const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
         ctx.fillStyle = `rgba(255, 241, 204, ${a.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
+        if (topY < -30) {
+          ctx.beginPath();
+          ctx.arc((s.x * 1.37) % WORLD_W, topY + ((s.y * 1.7) % Math.max(40, -topY)), s.r * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Giant slowly turning clocktower gears in the distance
@@ -2985,10 +3415,12 @@
       drawGear(610, 520, 82, 12, -t * 0.12 + 0.4, 'rgba(25, 45, 58, 0.42)');
       drawGear(165, 505, 95, 14, t * 0.07, 'rgba(25, 45, 58, 0.40)');
 
-      // Distant Parisian rooftop gables & chimneys silhouette
-      ctx.fillStyle = 'rgba(15, 30, 40, 0.55)';
+      // Distant Parisian rooftop gables & chimneys silhouette (extending down cleanly in portrait!)
+      const bottomY = Math.max(WORLD_H, topY + fullH);
+      ctx.fillStyle = 'rgba(15, 30, 40, 0.58)';
       ctx.beginPath();
-      ctx.moveTo(0, WORLD_H);
+      ctx.moveTo(leftX, bottomY);
+      ctx.lineTo(leftX, 458);
       ctx.lineTo(0, 455);
       ctx.lineTo(55, 430); ctx.lineTo(125, 455);
       ctx.lineTo(145, 455); ctx.lineTo(145, 415); ctx.lineTo(170, 415); ctx.lineTo(170, 458);
@@ -2996,14 +3428,24 @@
       ctx.lineTo(495, 465); ctx.lineTo(540, 425); ctx.lineTo(585, 465);
       ctx.lineTo(710, 450); ctx.lineTo(755, 390); ctx.lineTo(800, 450);
       ctx.lineTo(875, 435); ctx.lineTo(960, 460);
-      ctx.lineTo(WORLD_W, WORLD_H);
+      ctx.lineTo(leftX + fullW, 464);
+      ctx.lineTo(leftX + fullW, bottomY);
       ctx.closePath();
       ctx.fill();
 
+      // Subtle rooftop blueprint boundary rail when extra sky/ground shows in portrait mode
+      if (cam.isPortrait || topY < -8 || bottomY > WORLD_H + 8) {
+        ctx.strokeStyle = 'rgba(248, 216, 142, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 7]);
+        ctx.strokeRect(2, 2, WORLD_W - 4, WORLD_H - 4);
+        ctx.setLineDash([]);
+      }
+
       // Subtle drafting corner marks in Edit mode (clean blueprint frame, NO grid lines!)
       if (state.mode === 'edit') {
-        ctx.strokeStyle = 'rgba(248, 216, 142, 0.22)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(248, 216, 142, 0.28)';
+        ctx.lineWidth = 1.6;
         const m = 12, l = 18;
         ctx.beginPath();
         ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
@@ -3989,8 +4431,16 @@
     }
 
     function renderFrame(t) {
-      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
-      drawBackground(t);
+      const dpr = cam.dpr || 1;
+      const { scale, offsetX, offsetY } = getCamTransform();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cam.viewW, cam.viewH);
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      drawBackground(t, scale, offsetX, offsetY);
 
       const lv = currentLevel();
       const sim = state.sim;
@@ -4113,6 +4563,7 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     // ============================================================
@@ -4148,6 +4599,18 @@
           steps++;
         }
         handleSimEvents(state.sim);
+
+        // Smooth camera tracking when zoomed in during Run!
+        if (cam.zoom > 1.05 && !state.drag && !state.pinch) {
+          const activeGoal = state.sim.bodies.find((b) => b.goal && !b.delivered && !b.lost) || state.sim.bodies.find((b) => !b.delivered && !b.lost);
+          if (activeGoal) {
+            const follow = Math.min(1, frameDt * 4.5);
+            cam.cx += (activeGoal.x - cam.cx) * follow;
+            cam.cy += (activeGoal.y - cam.cy) * follow;
+            clampCamera();
+          }
+        }
+
         syncUI();
 
         if (state.sim.status === 'won') {
@@ -4166,18 +4629,58 @@
       requestAnimationFrame(loop);
     }
 
-    // HiDPI crisp canvas scaling
+    // Exact uniform-scale HiDPI canvas sizing (NEVER stretches or squishes on any phone or desktop!)
     function resizeCanvas() {
+      const isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 760;
+      const modeChanged = cam.isPortrait !== isPortrait;
+      cam.isPortrait = isPortrait;
+      document.body.classList.toggle('portrait-mode', isPortrait);
+      if (modeChanged && !isPortrait && cam.zoom > 1) {
+        cam.zoom = 1;
+        cam.cx = WORLD_W * 0.5;
+        cam.cy = WORLD_H * 0.5;
+      }
+
+      const wrapRect = stageWrap.getBoundingClientRect();
+      const wrapW = Math.max(200, wrapRect.width);
+      const wrapH = Math.max(140, wrapRect.height);
+
+      if (isPortrait) {
+        stageFrame.style.width = '100%';
+        stageFrame.style.height = '100%';
+      } else {
+        const aspect = WORLD_W / WORLD_H;
+        const w = Math.floor(Math.min(wrapW, wrapH * aspect));
+        const h = Math.floor(w / aspect);
+        stageFrame.style.width = w + 'px';
+        stageFrame.style.height = h + 'px';
+      }
+
+      const cRect = canvas.getBoundingClientRect();
+      const frameW = Math.max(160, cRect.width || wrapW);
+      const frameH = Math.max(120, cRect.height || wrapH);
+
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = WORLD_W * dpr;
-      canvas.height = WORLD_H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cam.viewW = frameW;
+      cam.viewH = frameH;
+      cam.dpr = dpr;
+      cam.baseScale = Math.min(frameW / WORLD_W, frameH / WORLD_H);
+
+      canvas.width = Math.max(1, Math.round(frameW * dpr));
+      canvas.height = Math.max(1, Math.round(frameH * dpr));
+      clampCamera();
+      syncUI();
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+
+    window.addEventListener('resize', () => requestAnimationFrame(resizeCanvas));
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(stageWrap);
+    }
 
     // Boot Level 1
     loadLevel(0, false);
+    resizeCanvas();
     requestAnimationFrame(loop);
 
     // Register Service Worker for offline PWA installability
