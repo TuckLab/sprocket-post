@@ -1,0 +1,4190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12232f" />
+  <meta name="description" content="Sprocket Post — A tactile rooftop clockwork physics contraption puzzle game. Build Rube Goldberg postal machines with ramps, conveyors, springs, catapults, fans, magnets, and dominoes." />
+  <title>Sprocket Post — Rooftop Clockwork Contraptions</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #0e1c26;
+      --bg-panel: #162936;
+      --bg-panel-hi: #1e3545;
+      --bg-card: #1b3140;
+      --line: #325064;
+      --line-brass: #b9893d;
+      --brass: #e7b55a;
+      --brass-hi: #f8d88e;
+      --brass-lo: #9c6b22;
+      --copper: #cf6f42;
+      --crimson: #e05043;
+      --crimson-hi: #f26c5e;
+      --teal: #34b8ad;
+      --cream: #f8eed8;
+      --muted: #9db6c4;
+      --display: "Bitter", Georgia, serif;
+      --body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #203b4d 0%, var(--bg-deep) 74%);
+      color: var(--cream);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: linear-gradient(180deg, #1d3444, #142633);
+      border: 1px solid #355468;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 232, 185, 0.14);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #f1c66f, #b57b25);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #211608;
+    }
+
+    .brand-title {
+      margin: 0;
+      font: 800 clamp(16px, 2.3vw, 20px)/1 var(--display);
+      letter-spacing: 0.2px;
+      color: var(--cream);
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--brass); }
+
+    .level-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: #10202b;
+      border: 1px solid #3a5b70;
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 700;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      max-width: 280px;
+    }
+    .level-btn:hover { border-color: var(--brass); background: #162b39; }
+    .level-btn:active { transform: scale(0.98); }
+    .level-num {
+      display: inline-grid;
+      place-items: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(231, 181, 90, 0.16);
+      color: var(--brass-hi);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .level-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #11222d;
+      border: 1px solid #2b475a;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .stat-chip strong { color: var(--cream); font-weight: 800; }
+    .stat-chip.good strong { color: #7ae2b5; }
+    .stat-chip.par strong { color: var(--brass-hi); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #1b3140;
+      border: 1px solid #355468;
+      color: var(--cream);
+      display: inline-grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: #244053; border-color: var(--brass); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active {
+      background: rgba(231, 181, 90, 0.22);
+      border-color: var(--brass);
+      color: var(--brass-hi);
+    }
+
+    /* STAGE WRAPPER */
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: calc((100dvh - 168px) * 960 / 560);
+      aspect-ratio: 960 / 560;
+      max-height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #132836;
+      border: 2px solid #594a33;
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(248, 216, 142, 0.22);
+    }
+
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* FLOATING HINT BANNER */
+    .hint-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(92%, 640px);
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(16, 32, 43, 0.92);
+      border: 1px solid var(--line-brass);
+      color: var(--cream);
+      font-size: 12.5px;
+      line-height: 1.4;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 12;
+      backdrop-filter: blur(6px);
+    }
+    .hint-bar.hidden { display: none; }
+    .hint-bar .hint-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #211505;
+      background: var(--brass);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .hint-bar .hint-close {
+      margin-left: auto;
+      color: var(--muted);
+      font-weight: 800;
+      padding: 2px 6px;
+    }
+
+    /* FLOATING SELECTION ACTION PILL */
+    .part-controls {
+      position: absolute;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: rgba(15, 29, 39, 0.94);
+      border: 1px solid var(--brass);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .part-controls.hidden { display: none; }
+    .pc-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #213a4b;
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pc-btn:hover { background: #2c4c62; }
+    .pc-btn.danger { background: rgba(224, 80, 67, 0.25); color: #ff9c93; }
+    .pc-btn.danger:hover { background: rgba(224, 80, 67, 0.45); }
+    .pc-angle {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brass-hi);
+      padding: 0 4px;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    /* FAIL TOAST */
+    .fail-toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(34, 18, 20, 0.94);
+      border: 1px solid var(--crimson);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffdcd8;
+      backdrop-filter: blur(6px);
+    }
+    .fail-toast.hidden { display: none; }
+    .fail-toast button {
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: var(--brass);
+      color: #1e1304;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    /* VICTORY OVERLAY */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      background: rgba(9, 20, 28, 0.68);
+      backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+
+    .win-card {
+      width: min(410px, 94%);
+      background: linear-gradient(170deg, #213949, #142531);
+      border: 2px solid var(--brass);
+      border-radius: 16px;
+      padding: 22px 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,235,190,0.25);
+      animation: popIn 0.28s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      margin: -4px auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f26c5e, #b52c22 72%, #7f1c14);
+      border: 3px dashed rgba(255, 224, 166, 0.65);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      color: #fff2d6;
+      font: 800 26px/1 var(--display);
+    }
+    .wax-seal.gold {
+      background: radial-gradient(circle at 35% 30%, #ffe699, #cf8f28 72%, #8c5a10);
+      color: #2c1a03;
+      border-color: rgba(255, 250, 232, 0.85);
+    }
+
+    .win-title {
+      margin: 0 0 4px;
+      font: 800 24px/1.1 var(--display);
+      color: var(--cream);
+      letter-spacing: 0.3px;
+    }
+    .win-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .win-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .win-stat {
+      background: #10202b;
+      border: 1px solid #2e4b5e;
+      border-radius: 9px;
+      padding: 8px 6px;
+    }
+    .win-stat small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .win-stat strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brass-hi);
+    }
+    .win-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f2c56b, #c88b2a);
+      color: #211404;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 3px 0 #7a5011, 0 6px 14px rgba(0,0,0,0.35);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: translateY(2px); }
+    .btn-secondary {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #1c3444;
+      border: 1px solid #3c5f75;
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .btn-secondary:hover { background: #254357; }
+
+    /* BOTTOM DOCK (TOOLBOX + RUN LEVER) */
+    .dock {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, #1b3140, #13232f);
+      border: 1px solid #355468;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,232,185,0.12);
+    }
+
+    .toolbox {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px;
+      flex: 1;
+      min-width: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #39586d transparent;
+    }
+
+    .tool-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 74px;
+      height: 62px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #223b4d, #182c3a);
+      border: 1px solid #3c5d72;
+      color: var(--cream);
+      flex-shrink: 0;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      touch-action: none;
+    }
+    .tool-card:hover:not(:disabled) {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #29465b, #1d3444);
+      transform: translateY(-2px);
+    }
+    .tool-card:active:not(:disabled) { transform: scale(0.96); }
+    .tool-card:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+    .tool-card svg { width: 32px; height: 26px; display: block; }
+    .tool-card .t-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .tool-card .t-count {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #0f1f29;
+      border: 1px solid #486b82;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--brass-hi);
+      line-height: 1.2;
+    }
+    .tool-card.sandbox-actor {
+      border-color: #2f7d76;
+      background: linear-gradient(180deg, #1d3f44, #142c33);
+    }
+
+    .run-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .run-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 118px;
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #42c985, #1f8e57);
+      color: #062112;
+      font: 800 15px/1 var(--body);
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 0 #125835, 0 6px 14px rgba(0,0,0,0.4);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .run-btn:hover { filter: brightness(1.07); }
+    .run-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #125835; }
+    .run-btn.running {
+      background: linear-gradient(180deg, #f27466, #c93b2e);
+      color: #fff6f2;
+      box-shadow: 0 4px 0 #7a2118, 0 6px 14px rgba(0,0,0,0.4);
+    }
+
+    .speed-btn, .clear-btn {
+      height: 54px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #1b3140;
+      border: 1px solid #395a70;
+      color: var(--cream);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .speed-btn:hover, .clear-btn:hover { border-color: var(--brass); background: #233f52; }
+    .speed-btn.fast {
+      background: rgba(231, 181, 90, 0.22);
+      border-color: var(--brass);
+      color: var(--brass-hi);
+    }
+    .speed-btn small, .clear-btn small {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    /* LEVEL SELECT & HELP MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 16, 23, 0.78);
+      backdrop-filter: blur(5px);
+      padding: 16px;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal {
+      width: min(680px, 96vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(175deg, #1d3342, #12222d);
+      border: 2px solid var(--line-brass);
+      border-radius: 16px;
+      padding: 18px 20px 20px;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font: 800 22px/1.1 var(--display);
+      color: var(--cream);
+    }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .lvl-tile {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #142633;
+      border: 1px solid #304d61;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .lvl-tile:hover { border-color: var(--brass); background: #1a3243; transform: translateY(-1px); }
+    .lvl-tile.current { border-color: var(--brass-hi); box-shadow: inset 0 0 0 1px var(--brass); }
+    .lvl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brass);
+    }
+    .lvl-name { font-size: 13.5px; font-weight: 800; color: var(--cream); }
+    .lvl-sub { font-size: 11px; color: var(--muted); }
+    .badge-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .badge-seal.gold { background: rgba(242, 197, 107, 0.24); color: var(--brass-hi); }
+    .badge-seal.done { background: rgba(52, 184, 173, 0.22); color: #83ede3; }
+
+    .sandbox-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1b3c44, #142a35);
+      border: 1px solid #34b8ad;
+    }
+    .sandbox-banner h3 { margin: 0 0 2px; font: 800 15px/1.2 var(--display); color: #9ff3eb; }
+    .sandbox-banner p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d6e4ec;
+    }
+    .help-box {
+      background: #132531;
+      border: 1px solid #2d4a5d;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .help-box h4 {
+      margin: 0 0 5px;
+      font: 800 13.5px/1.2 var(--display);
+      color: var(--brass-hi);
+    }
+    .help-box p { margin: 0; font-size: 12.5px; color: #c7d9e3; }
+
+    @media (max-width: 720px) {
+      .app { padding: 4px 6px 6px; gap: 6px; }
+      .topbar { padding: 6px 8px; gap: 6px; }
+      .brand-title { font-size: 15px; }
+      .stat-chip.hide-sm { display: none; }
+      .dock { padding: 6px 7px; gap: 6px; }
+      .tool-card { min-width: 64px; height: 56px; }
+      .run-btn { min-width: 88px; height: 50px; padding: 0 12px; font-size: 13.5px; }
+      .speed-btn, .clear-btn { height: 50px; padding: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="14" cy="14" r="2.2" fill="currentColor"/>
+            <path d="M14 2.5v3.2M14 22.3v3.2M2.5 14h3.2M22.3 14h3.2M5.9 5.9l2.3 2.3M19.8 19.8l2.3 2.3M22.1 5.9l-2.3 2.3M8.2 19.8l-2.3 2.3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">SPROCKET <span>POST</span></h1>
+        <button id="btn-levels" class="level-btn" title="Choose Level or Sandbox">
+          <span id="hud-lvl-num" class="level-num">L01</span>
+          <span id="hud-lvl-name" class="level-label">Rooftop Ramp</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div class="hud-group">
+        <div id="chip-goal" class="stat-chip">
+          <span>Mail</span>
+          <strong id="hud-goal">0 / 1</strong>
+        </div>
+        <div id="chip-par" class="stat-chip par hide-sm">
+          <span>Parts</span>
+          <strong id="hud-parts">0 / Par 1</strong>
+        </div>
+        <button id="btn-demo" class="icon-btn" title="Load Sandbox Demo Contraption" style="display:none; width:auto; padding:0 10px; font-size:12px;">✨ Demo</button>
+        <button id="btn-ghost" class="icon-btn active" title="Toggle Previous-Run Ghost Path (G)">◌</button>
+        <button id="btn-hint" class="icon-btn" title="Show Dispatch Hint (H)">💡</button>
+        <button id="btn-sound" class="icon-btn active" title="Toggle Sound">🔊</button>
+        <button id="btn-help" class="icon-btn" title="Controls & Contraption Guide">?</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="stage" width="960" height="560" aria-label="Sprocket Post rooftop contraption canvas"></canvas>
+
+        <div id="hint-bar" class="hint-bar hidden">
+          <span class="hint-tag">Hint</span>
+          <span id="hint-text"></span>
+          <button id="hint-close" class="hint-close" aria-label="Close hint">✕</button>
+        </div>
+
+        <div id="part-controls" class="part-controls hidden">
+          <button id="pc-rot-l" class="pc-btn" title="Rotate Left (Q)">↺ 15°</button>
+          <span id="pc-angle" class="pc-angle">0°</span>
+          <button id="pc-rot-r" class="pc-btn" title="Rotate Right (E)">↻ 15°</button>
+          <button id="pc-flip" class="pc-btn" title="Flip Direction (F)">⇄ Flip</button>
+          <button id="pc-del" class="pc-btn danger" title="Remove (Del)">✕</button>
+        </div>
+
+        <div id="fail-toast" class="fail-toast hidden">
+          <span id="fail-msg">Parcel tumbled off the roof!</span>
+          <button id="btn-fail-edit">✎ Edit &amp; Tweak</button>
+        </div>
+
+        <div id="win-overlay" class="overlay hidden">
+          <div class="win-card">
+            <div id="win-seal" class="wax-seal gold">★</div>
+            <h2 id="win-title" class="win-title">Special Delivery!</h2>
+            <p id="win-sub" class="win-sub">Every parcel dispatched safely to the airship chute.</p>
+            <div class="win-stats">
+              <div class="win-stat"><small>Time</small><strong id="win-time">4.2s</strong></div>
+              <div class="win-stat"><small>Parts Used</small><strong id="win-parts">1 / 1</strong></div>
+              <div class="win-stat"><small>Seal</small><strong id="win-badge">Gold Par</strong></div>
+            </div>
+            <div class="win-actions">
+              <button id="btn-win-edit" class="btn-secondary">✎ Tweak</button>
+              <button id="btn-win-next" class="btn-primary">Next Dispatch →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="dock">
+      <div id="toolbox" class="toolbox" role="toolbar" aria-label="Contraption toolbox"></div>
+      <div class="run-controls">
+        <button id="btn-clear" class="clear-btn" title="Clear placed parts">
+          <span>↺</span>
+          <small>Clear</small>
+        </button>
+        <button id="btn-speed" class="speed-btn" title="Toggle 1x / 2x Speed">
+          <span id="speed-lbl">1×</span>
+          <small>Speed</small>
+        </button>
+        <button id="btn-run" class="run-btn" title="Run / Stop Simulation (Space)">
+          <span id="run-icon">▶</span>
+          <span id="run-lbl">RUN</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- LEVEL SELECT MODAL -->
+  <div id="modal-levels" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="Select Level">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Rooftop Dispatch Board</h2>
+        <button id="close-levels" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="sandbox-banner">
+        <div>
+          <h3>⚙ Rooftop Sandbox Workshop</h3>
+          <p>Unlimited contraptions, spawnable Bots, Parcels &amp; Weights—build any Rube Goldberg machine!</p>
+        </div>
+        <button id="btn-open-sandbox" class="btn-primary" style="flex:0 0 auto; padding:10px 16px;">Open Sandbox</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="modal-help" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="How to Play">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>How to Run Sprocket Post</h2>
+        <button id="close-help" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-box">
+          <h4>1. Place &amp; Aim Contraptions</h4>
+          <p>Drag or tap any part in the bottom toolbox to place it on the rooftop. Tap a placed part to drag its brass rotate handle, or use the quick <strong>↺ / ↻ / Flip / ✕</strong> controls.</p>
+        </div>
+        <div class="help-box">
+          <h4>2. Run &amp; Follow Ghost Trails</h4>
+          <p>Hit <strong>▶ RUN</strong> (or <strong>Space</strong>) to watch your clockwork fire. Switch back to <strong>■ EDIT</strong> anytime—your previous run stays on screen as a dashed <strong>ghost trail</strong> so tuning angles is effortless!</p>
+        </div>
+        <div class="help-box">
+          <h4>3. Autonomous Couriers</h4>
+          <p><strong>Wind-Up Bots</strong> march forward, climb gentle slopes, and reverse off walls &amp; bumpers. <strong>Mail Spheres</strong> roll and bounce. Deliver every gold-haloed courier to the glowing <strong>Dispatch Chute</strong>!</p>
+        </div>
+        <div class="help-box">
+          <h4>4. Wires &amp; Weight Physics</h4>
+          <p><strong>5kg Iron Weights</strong> slam catapults, hold heavy switches, and respond to <strong>Electromagnets</strong> (while shrugging off air fans!). Color-coded telegraph wires link switches to gates, droppers, and magnets.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETERMINISTIC 120HZ PHYSICS ENGINE & 14 HANDCRAFTED CAMPAIGN LEVELS -->
+  <script id="sprocket-engine">
+  (function (global) {
+    'use strict';
+
+    const WORLD_W = 960;
+    const WORLD_H = 560;
+    const DT = 1 / 120;
+    const GRAVITY = 680;
+
+    const PART_CATALOG = {
+      ramp: {
+        name: 'Brass Ramp',
+        short: 'Ramp',
+        desc: 'Bridges gaps & guides bots or rolling mail.',
+        w: 152, h: 14, rotatable: true, flippable: false,
+      },
+      conveyor: {
+        name: 'Conveyor Belt',
+        short: 'Conveyor',
+        desc: 'Drives bots & parcels uphill or across flats. Flip to reverse.',
+        w: 152, h: 18, rotatable: true, flippable: true,
+      },
+      spring: {
+        name: 'Coil Spring',
+        short: 'Spring',
+        desc: 'Launches bots & parcels cleanly along its arrow.',
+        w: 70, h: 18, rotatable: true, flippable: false,
+      },
+      seesaw: {
+        name: 'Catapult Seesaw',
+        short: 'Seesaw',
+        desc: 'Drop a heavy weight on one end to catapult the other!',
+        w: 176, h: 14, halfLen: 88, rotatable: false, flippable: false,
+      },
+      fan: {
+        name: 'Turbine Fan',
+        short: 'Air Fan',
+        desc: 'Blows a wind stream that lifts light bots & parcels.',
+        w: 46, h: 44, range: 285, halfWidth: 48, rotatable: true, flippable: false,
+      },
+      magnet: {
+        name: 'Electromagnet',
+        short: 'Magnet',
+        desc: 'Pulls heavy iron weights & brass bots across gaps.',
+        w: 54, h: 32, range: 235, rotatable: true, flippable: false,
+      },
+      domino: {
+        name: 'Domino Rack',
+        short: 'Dominoes',
+        desc: 'Topples in sequence to relay momentum & hit switches.',
+        w: 84, h: 52, count: 3, spacing: 28, rotatable: false, flippable: false,
+      },
+      bumper: {
+        name: 'Turnstile Bumper',
+        short: 'Bumper',
+        desc: 'Flips marching bots around & rebounds rolling mail.',
+        w: 44, h: 44, r: 22, rotatable: false, flippable: false,
+      },
+    };
+
+    const CHANNELS = {
+      A: { name: 'Crimson', color: '#e25447', glow: 'rgba(226,84,71,0.45)' },
+      B: { name: 'Teal', color: '#34b8ad', glow: 'rgba(52,184,173,0.45)' },
+      C: { name: 'Amber', color: '#edb040', glow: 'rgba(237,176,64,0.45)' },
+    };
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
+    }
+
+    class Simulation {
+      constructor(levelDef, userParts = []) {
+        this.level = levelDef;
+        this.tick = 0;
+        this.time = 0;
+        this.status = 'running';
+        this.failReason = '';
+        this.events = [];
+
+        this.channels = { A: false, B: false, C: false };
+        this.prevChannels = { A: false, B: false, C: false };
+
+        this.parts = [];
+        this.dominoes = [];
+        this.bodies = [];
+        this.chutes = [];
+        this.hazards = [];
+
+        let uid = 1;
+        const addPart = (p, isUser) => {
+          const def = PART_CATALOG[p.type] || {};
+          const rt = {
+            uid: uid++,
+            id: p.id || `p_${uid}`,
+            isUser,
+            type: p.type,
+            x: p.x,
+            y: p.y,
+            w: p.w ?? def.w ?? 80,
+            h: p.h ?? def.h ?? 16,
+            r: p.r ?? def.r ?? 22,
+            halfLen: p.halfLen ?? def.halfLen ?? 88,
+            angle: p.angle ?? 0,
+            dir: p.dir ?? 1,
+            speed: p.speed ?? 168,
+            power: p.power ?? 560,
+            range: p.range ?? def.range ?? 285,
+            halfWidth: p.halfWidth ?? def.halfWidth ?? 48,
+            force: p.force ?? 1450,
+            strength: p.strength ?? 1750,
+            channel: p.channel ?? null,
+            invert: !!p.invert,
+            latch: p.latch !== undefined ? !!p.latch : true,
+            minMass: p.minMass ?? 0.5,
+            delay: p.delay ?? 0,
+            style: p.style ?? 'roof',
+            omega: 0,
+            maxAngle: p.maxAngle ?? 0.52,
+            inertia: p.inertia ?? 15000,
+            anim: 0,
+            beltOffset: 0,
+            fanPhase: 0,
+            pulse: 0,
+            active: false,
+            pressAnim: 0,
+            openProgress: p.invert ? 1 : 0,
+            dropped: false,
+            jawAnim: 0,
+            launchCd: 0,
+            seesawTorqueAcc: 0,
+          };
+
+          if (rt.type === 'chute') {
+            this.chutes.push(rt);
+          } else if (rt.type === 'hazard') {
+            this.hazards.push(rt);
+          } else if (rt.type === 'domino') {
+            const count = p.count ?? def.count ?? 3;
+            const spacing = p.spacing ?? def.spacing ?? 28;
+            const height = p.height ?? def.h ?? 52;
+            const width = p.width ?? 11;
+            const startX = rt.x - ((count - 1) * spacing) / 2;
+            const baseY = rt.y + height / 2;
+            for (let i = 0; i < count; i++) {
+              this.dominoes.push({
+                uid: uid++,
+                parentId: rt.id,
+                bx: startX + i * spacing,
+                by: baseY,
+                h: height,
+                w: width,
+                angle: 0,
+                omega: 0,
+                fallen: false,
+                clacked: false,
+                hitTargets: new Set(),
+              });
+            }
+            this.parts.push(rt);
+          } else {
+            this.parts.push(rt);
+          }
+        };
+
+        for (const fp of levelDef.fixedParts || []) addPart(fp, false);
+        for (const up of userParts || []) {
+          if (up.type === 'spawn_bot' || up.type === 'spawn_parcel' || up.type === 'spawn_weight') {
+            const kind = up.type.replace('spawn_', '');
+            this.spawnBody({
+              kind,
+              x: up.x,
+              y: up.y,
+              dir: up.dir ?? 1,
+              vx: kind === 'parcel' ? (up.dir ?? 1) * 85 : 0,
+              goal: kind !== 'weight',
+            });
+          } else {
+            addPart(up, true);
+          }
+        }
+        for (const a of levelDef.actors || []) this.spawnBody(a);
+
+        this.totalGoals = this.bodies.filter((b) => b.goal).length;
+        this.deliveredCount = 0;
+      }
+
+      spawnBody(a) {
+        const kind = a.kind || 'bot';
+        const isBot = kind === 'bot';
+        const isWeight = kind === 'weight';
+        const body = {
+          id: a.id || `b_${this.bodies.length + 1}`,
+          kind,
+          x: a.x,
+          y: a.y,
+          vx: a.vx ?? 0,
+          vy: a.vy ?? 0,
+          r: a.r ?? (isWeight ? 18 : isBot ? 16 : 15),
+          mass: a.mass ?? (isWeight ? 4.6 : isBot ? 1.2 : 1.0),
+          restitution: a.restitution ?? (isWeight ? 0.16 : isBot ? 0.22 : 0.42),
+          friction: a.friction ?? (isWeight ? 0.20 : isBot ? 0.35 : 0.12),
+          dir: a.dir ?? 1,
+          walkSpeed: a.walkSpeed ?? 112,
+          magnetic: a.magnetic !== undefined ? !!a.magnetic : (isWeight || isBot),
+          goal: a.goal !== undefined ? !!a.goal : (isBot || kind === 'parcel'),
+          delivered: false,
+          lost: false,
+          grounded: false,
+          groundNx: 0,
+          groundNy: -1,
+          turnCd: 0,
+          springCd: 0,
+          walkPhase: 0,
+          angle: 0,
+          omega: 0,
+          onSeesawUid: null,
+          trail: [{ x: a.x, y: a.y, t: 0 }],
+        };
+        this.bodies.push(body);
+        return body;
+      }
+
+      emit(type, data = {}) {
+        this.events.push({ type, time: this.time, ...data });
+      }
+
+      isPartPowered(p) {
+        if (!p.channel) return true;
+        const sig = !!this.channels[p.channel];
+        if (p.type === 'magnet') {
+          return p.invert ? sig : !sig;
+        }
+        return p.invert ? !sig : sig;
+      }
+
+      step() {
+        if (this.status !== 'running') return;
+        this.tick++;
+        this.time = this.tick * DT;
+
+        for (const p of this.parts) {
+          if (p.type === 'switch' && !p.latch) p.active = false;
+          if (p.anim > 0) p.anim = Math.max(0, p.anim - DT * 4.5);
+          if (p.pulse > 0) p.pulse = Math.max(0, p.pulse - DT * 4.0);
+          if (p.launchCd > 0) p.launchCd = Math.max(0, p.launchCd - DT);
+          if (p.type === 'conveyor') p.beltOffset = (p.beltOffset + p.dir * p.speed * DT) % 24;
+          if (p.type === 'fan' && this.isPartPowered(p)) p.fanPhase += DT * 18;
+          if (p.type === 'seesaw') p.seesawTorqueAcc = 0;
+        }
+        for (const c of this.chutes) {
+          if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - DT * 3.5);
+        }
+
+        for (const b of this.bodies) {
+          if (b.delivered || b.lost) continue;
+          if (b.turnCd > 0) b.turnCd = Math.max(0, b.turnCd - DT);
+          if (b.springCd > 0) b.springCd = Math.max(0, b.springCd - DT);
+
+          b.vy += GRAVITY * DT;
+
+          for (const p of this.parts) {
+            if (p.type === 'fan' && this.isPartPowered(p)) {
+              this.applyFanForce(p, b);
+            } else if (p.type === 'magnet' && this.isPartPowered(p)) {
+              this.applyMagnetForce(p, b);
+            }
+          }
+
+          b.vx *= 0.9993;
+          b.vy *= 0.9993;
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > 920) {
+            const s = 920 / spd;
+            b.vx *= s;
+            b.vy *= s;
+          }
+
+          b.x += b.vx * DT;
+          b.y += b.vy * DT;
+          b.angle += b.omega * DT;
+          b.grounded = false;
+          b.onSeesawUid = null;
+        }
+
+        for (let iter = 0; iter < 2; iter++) {
+          for (const b of this.bodies) {
+            if (b.delivered || b.lost) continue;
+            for (const p of this.parts) {
+              if (p.type === 'platform' || p.type === 'ramp' || p.type === 'conveyor' || p.type === 'spring' || p.type === 'fan' || p.type === 'magnet') {
+                this.collideBodyOBB(b, p, iter === 0);
+              } else if (p.type === 'gate') {
+                if (p.openProgress < 0.55) {
+                  this.collideBodyOBB(b, p, iter === 0);
+                }
+              } else if (p.type === 'seesaw') {
+                this.collideBodySeesaw(b, p, iter === 0);
+              } else if (p.type === 'bumper') {
+                this.collideBodyBumper(b, p, iter === 0);
+              }
+            }
+          }
+          for (let i = 0; i < this.bodies.length; i++) {
+            const a = this.bodies[i];
+            if (a.delivered || a.lost) continue;
+            for (let j = i + 1; j < this.bodies.length; j++) {
+              const b = this.bodies[j];
+              if (b.delivered || b.lost) continue;
+              this.collideBodyBody(a, b, iter === 0);
+            }
+          }
+        }
+
+        for (const b of this.bodies) {
+          if (b.delivered || b.lost || b.kind !== 'bot') continue;
+          if (b.grounded && b.springCd <= 0) {
+            const tx = -b.groundNy;
+            const ty = b.groundNx;
+            if (Math.abs(b.groundNy) > 0.60) {
+              const targetVt = b.dir * b.walkSpeed;
+              const curVt = b.vx * tx + b.vy * ty;
+              const diff = targetVt - curVt;
+              const accel = clamp(diff * 15, -520, 520) * DT;
+              b.vx += tx * accel;
+              b.vy += ty * accel;
+              b.walkPhase += DT * 11;
+            }
+          } else {
+            b.walkPhase += DT * 4;
+          }
+        }
+
+        for (const p of this.parts) {
+          if (p.type !== 'seesaw') continue;
+          const restore = -p.angle * 3400 - p.omega * 2900;
+          const alpha = (p.seesawTorqueAcc + restore) / p.inertia;
+          p.omega += alpha * DT;
+          p.omega *= 0.992;
+          p.angle += p.omega * DT;
+          if (p.angle > p.maxAngle) {
+            p.angle = p.maxAngle;
+            if (p.omega > 0) p.omega = -p.omega * 0.12;
+          } else if (p.angle < -p.maxAngle) {
+            p.angle = -p.maxAngle;
+            if (p.omega < 0) p.omega = -p.omega * 0.12;
+          }
+        }
+
+        this.updateDominoes();
+
+        for (const p of this.parts) {
+          if (p.type !== 'switch') continue;
+          const hit = this.checkSwitchHit(p);
+          if (hit) {
+            if (!p.active) this.emit('switch', { x: p.x, y: p.y, channel: p.channel });
+            p.active = true;
+          }
+          const targetPress = p.active ? 1 : 0;
+          p.pressAnim += (targetPress - p.pressAnim) * clamp(DT * 20, 0, 1);
+        }
+
+        this.prevChannels = { ...this.channels };
+        this.channels = { A: false, B: false, C: false };
+        for (const p of this.parts) {
+          if (p.type === 'switch' && p.active && p.channel) {
+            this.channels[p.channel] = true;
+          }
+        }
+
+        for (const p of this.parts) {
+          if (p.type === 'gate') {
+            const shouldOpen = this.isPartPowered(p);
+            const prev = p.openProgress;
+            if (shouldOpen) {
+              p.openProgress = Math.min(1, p.openProgress + DT * 4.8);
+              if (prev < 0.05 && p.openProgress >= 0.05) {
+                this.emit('gate', { x: p.x, y: p.y, open: true });
+              }
+            } else {
+              p.openProgress = Math.max(0, p.openProgress - DT * 4.8);
+            }
+          } else if (p.type === 'dropper' && !p.dropped) {
+            const trigger = p.channel ? !!this.channels[p.channel] : this.time >= p.delay;
+            if (trigger) {
+              p.dropped = true;
+              p.jawAnim = 1;
+              this.spawnBody({
+                kind: 'weight',
+                x: p.x,
+                y: p.y + 20,
+                vx: 0,
+                vy: 25,
+                goal: false,
+              });
+              this.emit('dropper', { x: p.x, y: p.y });
+            }
+          }
+          if (p.type === 'dropper' && p.jawAnim > 0) {
+            p.jawAnim = Math.max(0, p.jawAnim - DT * 2.5);
+          }
+        }
+
+        for (const b of this.bodies) {
+          if (b.delivered || b.lost) continue;
+          if (this.tick % 4 === 0) {
+            b.trail.push({ x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, t: this.time });
+            if (b.trail.length > 420) b.trail.shift();
+          }
+
+          if (b.goal) {
+            for (const c of this.chutes) {
+              if (Math.abs(b.x - c.x) <= (c.w * 0.50 + b.r * 0.45) && Math.abs(b.y - c.y) <= (c.h * 0.50 + b.r * 0.45)) {
+                b.delivered = true;
+                c.pulse = 1;
+                this.deliveredCount++;
+                this.emit('deliver', { x: c.x, y: c.y, kind: b.kind });
+                break;
+              }
+            }
+          }
+          if (b.delivered) continue;
+
+          for (const h of this.hazards) {
+            if (Math.abs(b.x - h.x) <= h.w * 0.5 + b.r * 0.45 && Math.abs(b.y - h.y) <= h.h * 0.5 + b.r * 0.45) {
+              b.lost = true;
+              this.emit('fail', { x: b.x, y: b.y });
+              if (b.goal && !this.level.isSandbox) {
+                this.status = 'failed';
+                this.failReason = b.kind === 'bot' ? 'Mail Bot hit a chimney vent!' : 'Parcel scorched in a chimney vent!';
+              }
+              break;
+            }
+          }
+          if (b.lost) continue;
+
+          if (b.y > WORLD_H + 45 || b.x < -60 || b.x > WORLD_W + 60) {
+            b.lost = true;
+            this.emit('fail', { x: clamp(b.x, 20, WORLD_W - 20), y: WORLD_H - 12 });
+            if (b.goal && !this.level.isSandbox) {
+              this.status = 'failed';
+              this.failReason = b.kind === 'bot' ? 'Mail Bot tumbled off the roof!' : 'Mail Parcel rolled off the roof!';
+            }
+          }
+        }
+
+        if (!this.level.isSandbox && this.totalGoals > 0 && this.deliveredCount >= this.totalGoals && this.status === 'running') {
+          this.status = 'won';
+          this.emit('win', { time: this.time });
+        }
+      }
+
+      applyFanForce(p, b) {
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        const ux = Math.sin(p.angle);
+        const uy = -Math.cos(p.angle);
+        const px = Math.cos(p.angle);
+        const py = Math.sin(p.angle);
+
+        const along = dx * ux + dy * uy;
+        const across = dx * px + dy * py;
+
+        if (along > p.h * 0.25 && along < p.range && Math.abs(across) < p.halfWidth + b.r * 0.75) {
+          const falloff = 1 - 0.50 * (along / p.range);
+          const edgeFactor = 1 - 0.30 * Math.min(1, Math.abs(across) / (p.halfWidth + b.r));
+          const massScale = 1 / Math.pow(b.mass, 1.45);
+          const accel = p.force * falloff * edgeFactor * massScale;
+          b.vx += ux * accel * DT;
+          b.vy += uy * accel * DT;
+          b.vx -= px * across * 2.4 * massScale * DT;
+          b.vy -= py * across * 2.4 * massScale * DT;
+        }
+      }
+
+      applyMagnetForce(p, b) {
+        if (!b.magnetic) return;
+        const ux = -Math.sin(p.angle);
+        const uy = Math.cos(p.angle);
+        const poleX = p.x + ux * (p.h * 0.5 + b.r * 0.65);
+        const poleY = p.y + uy * (p.h * 0.5 + b.r * 0.65);
+
+        const dx = poleX - b.x;
+        const dy = poleY - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < p.range && dist > 1) {
+          const t = 1 - dist / p.range;
+          const pull = p.strength * (0.45 + 0.95 * t);
+          const nx = dx / dist;
+          const ny = dy / dist;
+          b.vx += nx * pull * DT;
+          b.vy += ny * pull * DT;
+          if (dist < 42) {
+            b.vx *= 0.94;
+            b.vy *= 0.94;
+          }
+        }
+      }
+
+      collideBodyOBB(b, p, allowEvents) {
+        const cos = Math.cos(-p.angle);
+        const sin = Math.sin(-p.angle);
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        const lx = dx * cos - dy * sin;
+        const ly = dx * sin + dy * cos;
+
+        const hw = p.w * 0.5;
+        const hh = p.h * 0.5;
+        const clx = clamp(lx, -hw, hw);
+        const cly = clamp(ly, -hh, hh);
+
+        const dlx = lx - clx;
+        const dly = ly - cly;
+        const distSq = dlx * dlx + dly * dly;
+        if (distSq >= b.r * b.r) return;
+
+        let lnx, lny, pen;
+        if (distSq < 1e-8) {
+          const px = hw - Math.abs(lx);
+          const py = hh - Math.abs(ly);
+          if (px < py) {
+            lnx = lx >= 0 ? 1 : -1;
+            lny = 0;
+            pen = px + b.r;
+          } else {
+            lnx = 0;
+            lny = ly >= 0 ? 1 : -1;
+            pen = py + b.r;
+          }
+        } else {
+          const dist = Math.sqrt(distSq);
+          lnx = dlx / dist;
+          lny = dly / dist;
+          pen = b.r - dist;
+        }
+
+        const wcos = Math.cos(p.angle);
+        const wsin = Math.sin(p.angle);
+        const nx = lnx * wcos - lny * wsin;
+        const ny = lnx * wsin + lny * wcos;
+
+        b.x += nx * pen;
+        b.y += ny * pen;
+
+        if (p.type === 'spring' && lny < 0.35 && b.springCd <= 0) {
+          const launchNx = Math.sin(p.angle);
+          const launchNy = -Math.cos(p.angle);
+          const tangX = Math.cos(p.angle);
+          const tangY = Math.sin(p.angle);
+          const vt = b.vx * tangX + b.vy * tangY;
+          const massFactor = b.kind === 'weight' ? 0.72 : 1.0;
+          const spd = p.power * massFactor;
+          b.vx = launchNx * spd + tangX * vt * 0.28;
+          b.vy = launchNy * spd + tangY * vt * 0.28;
+          b.springCd = 0.18;
+          b.grounded = false;
+          p.anim = 1;
+          if (allowEvents) this.emit('spring', { x: p.x, y: p.y });
+          return;
+        }
+
+        if ((p.type === 'ramp' || p.type === 'conveyor') && Math.abs(lnx) > 0.75 && ly < hh + 4 && Math.abs(p.angle) < 0.78) {
+          b.y -= 4.5;
+          b.vy = Math.min(b.vy, -45);
+          if (p.type === 'conveyor') {
+            const bx = Math.cos(p.angle) * p.dir;
+            const by = Math.sin(p.angle) * p.dir;
+            b.vx = bx * Math.max(Math.abs(b.vx), p.speed * 0.85);
+            b.vy = by * Math.max(Math.abs(b.vx), p.speed * 0.85) - 25;
+          }
+          b.grounded = true;
+          b.groundNx = Math.sin(p.angle);
+          b.groundNy = -Math.cos(p.angle);
+          return;
+        }
+
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn < 0) {
+          const impact = -vn;
+          const e = impact > 65 ? b.restitution : 0;
+          b.vx -= (1 + e) * vn * nx;
+          b.vy -= (1 + e) * vn * ny;
+
+          if (allowEvents && impact > 115) {
+            this.emit('hit', { x: b.x - nx * b.r, y: b.y - ny * b.r, impact, kind: b.kind });
+          }
+
+          const tx = -ny;
+          const ty = nx;
+          const vt = b.vx * tx + b.vy * ty;
+
+          if (p.type === 'conveyor' && (lny < -0.25 || ly < 4)) {
+            const bx = Math.cos(p.angle) * p.dir;
+            const by = Math.sin(p.angle) * p.dir;
+            const curBeltV = b.vx * bx + b.vy * by;
+            const target = b.kind === 'bot' ? (p.speed + (b.dir * p.dir > 0 ? 40 : -15)) : p.speed;
+            const dv = clamp((target - curBeltV) * 20, -860, 860) * DT;
+            b.vx += bx * dv;
+            b.vy += by * dv;
+            b.omega = (b.vx * bx + b.vy * by) / b.r;
+          } else if (b.kind !== 'bot') {
+            const rollDrag = clamp(b.friction * 0.75 * DT, 0, 0.015);
+            b.vx -= tx * vt * rollDrag;
+            b.vy -= ty * vt * rollDrag;
+            b.omega = vt / b.r;
+          }
+        }
+
+        if (ny < -0.45) {
+          b.grounded = true;
+          b.groundNx = nx;
+          b.groundNy = ny;
+        }
+
+        if (p.type === 'platform' && Math.abs(nx) > 0.65 && b.y < p.y - p.h * 0.5 + 8 && Math.abs(p.angle) < 0.75) {
+          b.y -= 2.5;
+          b.vy = Math.min(b.vy, -32);
+          if (b.kind === 'bot') return;
+        }
+
+        if (p.type === 'spring') return;
+
+        if (b.kind === 'bot' && Math.abs(nx) > 0.72 && nx * b.dir < -0.2 && b.turnCd <= 0) {
+          b.dir = -b.dir;
+          b.turnCd = 0.22;
+          b.vx = b.dir * 38;
+          if (allowEvents) this.emit('turn', { x: b.x, y: b.y });
+        }
+      }
+
+      collideBodySeesaw(b, p, allowEvents) {
+        const cos = Math.cos(-p.angle);
+        const sin = Math.sin(-p.angle);
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        const lx = dx * cos - dy * sin;
+        const ly = dx * sin + dy * cos;
+
+        const hw = p.halfLen;
+        const hh = p.h * 0.5;
+        const clx = clamp(lx, -hw, hw);
+        const cly = clamp(ly, -hh, hh);
+
+        const dlx = lx - clx;
+        const dly = ly - cly;
+        const distSq = dlx * dlx + dly * dly;
+        if (distSq >= b.r * b.r) return;
+
+        let lnx, lny, pen;
+        if (distSq < 1e-8) {
+          lnx = 0;
+          lny = ly >= 0 ? 1 : -1;
+          pen = hh - Math.abs(ly) + b.r;
+        } else {
+          const dist = Math.sqrt(distSq);
+          lnx = dlx / dist;
+          lny = dly / dist;
+          pen = b.r - dist;
+        }
+
+        const wcos = Math.cos(p.angle);
+        const wsin = Math.sin(p.angle);
+        const nx = lnx * wcos - lny * wsin;
+        const ny = lnx * wsin + lny * wcos;
+
+        b.x += nx * pen;
+        b.y += ny * pen;
+
+        const surfVyLocal = lx * p.omega;
+        const surfVx = -surfVyLocal * wsin;
+        const surfVy = surfVyLocal * wcos;
+
+        const relVx = b.vx - surfVx;
+        const relVy = b.vy - surfVy;
+        const vn = relVx * nx + relVy * ny;
+
+        if (vn < 0) {
+          const impact = -vn;
+          const e = impact > 70 ? b.restitution * 0.45 : 0;
+          b.vx -= (1 + e) * vn * nx;
+          b.vy -= (1 + e) * vn * ny;
+
+          if (lny < -0.35) {
+            p.seesawTorqueAcc += lx * b.mass * GRAVITY * 0.65;
+
+            if (b.kind !== 'bot' && Math.abs(lx) > hw * 0.35 && Math.abs(lx) < hw - 2 && b.springCd <= 0) {
+              const tx = Math.cos(p.angle);
+              const ty = Math.sin(p.angle);
+              const vt = b.vx * tx + b.vy * ty;
+              if (Math.abs(vt) < 140) {
+                b.vx -= tx * vt * 0.35;
+                b.vy -= ty * vt * 0.35;
+              }
+            }
+
+            if (allowEvents && impact > 75) {
+              const impulseOmega = (lx * b.mass * impact * 0.24) / p.inertia;
+              p.omega = clamp(p.omega + impulseOmega, -7.2, 7.2);
+              this.emit('hit', { x: b.x, y: b.y + b.r, impact, kind: b.kind });
+
+              if (p.launchCd <= 0 && Math.abs(lx) > 15 && b.mass * impact > 220) {
+                const hitSide = Math.sign(lx);
+                let launchedAny = false;
+                for (const other of this.bodies) {
+                  if (other === b || other.delivered || other.lost) continue;
+                  const odx = other.x - p.x;
+                  const ody = other.y - p.y;
+                  const olx = odx * cos - ody * sin;
+                  const oly = odx * sin + ody * cos;
+                  if (Math.sign(olx) === -hitSide && Math.abs(olx) > 10 && Math.abs(olx) <= hw + 26 && oly < 22 && oly > -76) {
+                    const leverRatio = clamp(Math.abs(olx) / hw, 0.72, 1.08);
+                    const energy = clamp((b.mass * impact) / 1000, 0.92, 1.25);
+                    const upSpeed = clamp(690 * leverRatio * energy, 575, 750);
+                    other.vy = -upSpeed;
+                    other.vx = (-hitSide) * 215;
+                    other.grounded = false;
+                    other.springCd = 0.32;
+                    launchedAny = true;
+                  }
+                }
+                if (launchedAny) {
+                  p.launchCd = 0.45;
+                  this.emit('catapult', { x: p.x, y: p.y });
+                }
+              }
+            }
+          }
+        }
+
+        if (ny < -0.45) {
+          b.grounded = true;
+          b.groundNx = nx;
+          b.groundNy = ny;
+          b.onSeesawUid = p.uid;
+        }
+      }
+
+      collideBodyBumper(b, p, allowEvents) {
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        const minDist = b.r + p.r;
+        const distSq = dx * dx + dy * dy;
+        if (distSq >= minDist * minDist || distSq < 1e-8) return;
+
+        const dist = Math.sqrt(distSq);
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const pen = minDist - dist;
+        b.x += nx * pen;
+        b.y += ny * pen;
+
+        if (b.kind === 'bot') {
+          const newDir = nx >= 0 ? 1 : -1;
+          if (b.turnCd <= 0) {
+            b.dir = newDir;
+            b.turnCd = 0.24;
+            b.vx = newDir * Math.max(b.walkSpeed, 118);
+            b.vy = Math.min(b.vy, -40);
+            p.pulse = 1;
+            if (allowEvents) this.emit('bumper', { x: p.x, y: p.y });
+          }
+        } else {
+          const vn = b.vx * nx + b.vy * ny;
+          if (vn < 0) {
+            const boost = b.kind === 'weight' ? 175 : 275;
+            b.vx -= 1.85 * vn * nx;
+            b.vy -= 1.85 * vn * ny;
+            const spd = Math.hypot(b.vx, b.vy);
+            if (spd < boost) {
+              b.vx = nx * boost + b.vx * 0.25;
+              b.vy = ny * boost + b.vy * 0.25;
+            }
+            p.pulse = 1;
+            if (allowEvents) this.emit('bumper', { x: p.x, y: p.y });
+          }
+        }
+      }
+
+      collideBodyBody(a, b, allowEvents) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minDist = a.r + b.r;
+        const distSq = dx * dx + dy * dy;
+        if (distSq >= minDist * minDist || distSq < 1e-8) return;
+
+        const dist = Math.sqrt(distSq);
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const pen = minDist - dist;
+
+        const invA = 1 / a.mass;
+        const invB = 1 / b.mass;
+        const invSum = invA + invB;
+
+        a.x -= nx * pen * (invA / invSum);
+        a.y -= ny * pen * (invA / invSum);
+        b.x += nx * pen * (invB / invSum);
+        b.y += ny * pen * (invB / invSum);
+
+        const rvx = b.vx - a.vx;
+        const rvy = b.vy - a.vy;
+        const vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          const e = Math.max(a.restitution, b.restitution) * 0.75;
+          const j = -(1 + e) * vn / invSum;
+          a.vx -= j * invA * nx;
+          a.vy -= j * invA * ny;
+          b.vx += j * invB * nx;
+          b.vy += j * invB * ny;
+          if (allowEvents && -vn > 90) {
+            this.emit('hit', { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5, impact: -vn, kind: 'weight' });
+          }
+        }
+      }
+
+      updateDominoes() {
+        const maxAngle = 1.40;
+        for (let i = 0; i < this.dominoes.length; i++) {
+          const d = this.dominoes[i];
+          if (Math.abs(d.angle) > 0.015 || Math.abs(d.omega) > 0.01) {
+            d.omega += Math.sin(d.angle) * 28 * DT;
+            d.omega *= 0.996;
+            d.angle += d.omega * DT;
+            if (d.angle >= maxAngle) {
+              d.angle = maxAngle;
+              d.omega = 0;
+              d.fallen = true;
+            } else if (d.angle <= -maxAngle) {
+              d.angle = -maxAngle;
+              d.omega = 0;
+              d.fallen = true;
+            }
+          }
+
+          const tipX = d.bx + Math.sin(d.angle) * d.h;
+          const tipY = d.by - Math.cos(d.angle) * d.h;
+          const midX = d.bx + Math.sin(d.angle) * (d.h * 0.55);
+          const midY = d.by - Math.cos(d.angle) * (d.h * 0.55);
+
+          if (Math.abs(d.angle) < 0.45) {
+            for (const b of this.bodies) {
+              if (b.delivered || b.lost) continue;
+              const dist = Math.hypot(b.x - midX, b.y - midY);
+              if (dist < b.r + d.h * 0.48 && Math.abs(b.y - (d.by - d.h * 0.5)) < d.h * 0.68) {
+                const pushDir = Math.abs(b.vx) > 12 ? Math.sign(b.vx) : (b.kind === 'bot' ? b.dir : Math.sign(d.bx - b.x) || 1);
+                if (Math.abs(d.omega) < 2.5) {
+                  d.omega = pushDir * clamp(Math.abs(b.vx) * 0.045 + 3.4, 4.0, 8.2);
+                  if (!d.clacked) {
+                    d.clacked = true;
+                    this.emit('domino', { x: d.bx, y: d.by - d.h * 0.5, idx: i });
+                  }
+                  if (b.kind !== 'bot') b.vx *= 0.72;
+                }
+              }
+            }
+          }
+
+          if (Math.abs(d.angle) > 0.20 && Math.abs(d.angle) < 1.28) {
+            const fallDir = Math.sign(d.angle);
+            for (let j = 0; j < this.dominoes.length; j++) {
+              if (i === j) continue;
+              const other = this.dominoes[j];
+              if (Math.abs(other.angle) > 0.35) continue;
+              const dx = other.bx - d.bx;
+              const dy = Math.abs(other.by - d.by);
+              if (dy < 28 && dx * fallDir > 6 && Math.abs(dx) < d.h * 0.96) {
+                const reach = Math.sin(Math.abs(d.angle)) * d.h;
+                if (reach >= Math.abs(dx) - other.w * 0.85) {
+                  other.omega = fallDir * Math.max(Math.abs(other.omega), 5.4);
+                  if (!other.clacked) {
+                    other.clacked = true;
+                    this.emit('domino', { x: other.bx, y: other.by - other.h * 0.5, idx: j });
+                  }
+                }
+              }
+            }
+
+            for (const b of this.bodies) {
+              if (b.delivered || b.lost) continue;
+              if (d.hitTargets.has(b.id)) continue;
+              const distTip = Math.hypot(b.x - tipX, b.y - tipY);
+              const distMid = Math.hypot(b.x - midX, b.y - midY);
+              if (Math.min(distTip, distMid) < b.r + 12) {
+                d.hitTargets.add(b.id);
+                b.vx += fallDir * (b.kind === 'weight' ? 95 : 175);
+                b.vy -= 30;
+                this.emit('domino', { x: tipX, y: tipY, idx: i });
+              }
+            }
+          }
+        }
+      }
+
+      checkSwitchHit(sw) {
+        const hw = sw.w * 0.5 + 6;
+        const hh = sw.h * 0.5 + 15;
+        for (const b of this.bodies) {
+          if (b.delivered || b.lost) continue;
+          if (b.mass < sw.minMass) continue;
+          if (Math.abs(b.x - sw.x) <= hw + b.r * 0.72 && Math.abs(b.y - (sw.y - 4)) <= hh + b.r * 0.72) {
+            return true;
+          }
+        }
+        for (const d of this.dominoes) {
+          if (Math.abs(d.angle) < 0.70) continue;
+          const tipX = d.bx + Math.sin(d.angle) * d.h;
+          const tipY = d.by - Math.cos(d.angle) * d.h;
+          if (Math.abs(tipX - sw.x) <= hw + 12 && Math.abs(tipY - sw.y) <= hh + 16) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      getGhostTrails() {
+        return this.bodies.map((b) => ({
+          kind: b.kind,
+          goal: b.goal,
+          lost: b.lost,
+          delivered: b.delivered,
+          endX: b.x,
+          endY: b.y,
+          points: b.trail.slice(),
+        }));
+      }
+    }
+
+    const LEVELS = [
+      {
+        id: 1,
+        name: 'Rooftop Ramp',
+        subtitle: 'First Dispatch',
+        hint: 'Drag a Brass Ramp across the gap, tilted ~20° down to the right, so the Wind-Up Bot walks smoothly into the Dispatch Chute.',
+        par: 1,
+        toolbox: { ramp: 2 },
+        actors: [{ kind: 'bot', x: 145, y: 215, dir: 1 }],
+        fixedParts: [
+          { type: 'platform', x: 205, y: 260, w: 280, h: 24, style: 'roof' },
+          { type: 'platform', x: 660, y: 332, w: 380, h: 24, style: 'roof' },
+          { type: 'platform', x: 860, y: 262, w: 24, h: 165, style: 'brick' },
+          { type: 'chute', x: 785, y: 285, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Uphill Express',
+        subtitle: 'Belt Drive',
+        hint: 'Angle a Conveyor Belt slightly upward across the gap to haul the rolling Mail Sphere onto the upper dispatch deck.',
+        par: 1,
+        toolbox: { conveyor: 2, ramp: 1 },
+        actors: [{ kind: 'parcel', x: 120, y: 285, vx: 95 }],
+        fixedParts: [
+          { type: 'platform', x: 220, y: 336, w: 295, h: 24, style: 'roof' },
+          { type: 'platform', x: 68, y: 265, w: 22, h: 165, style: 'brick' },
+          { type: 'platform', x: 675, y: 292, w: 380, h: 24, style: 'roof' },
+          { type: 'platform', x: 870, y: 224, w: 24, h: 160, style: 'brick' },
+          { type: 'chute', x: 795, y: 244, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 3,
+        name: 'Spring Crossing',
+        subtitle: 'Special Air Mail',
+        hint: 'Place a Coil Spring near the right edge of the lower roof, tilted ~25° clockwise, to vault the Mail Bot cleanly over the chimney vent.',
+        par: 1,
+        toolbox: { spring: 2, ramp: 1 },
+        actors: [{ kind: 'bot', x: 115, y: 365, dir: 1 }],
+        fixedParts: [
+          { type: 'platform', x: 215, y: 410, w: 320, h: 24, style: 'roof' },
+          { type: 'platform', x: 690, y: 290, w: 330, h: 24, style: 'roof' },
+          { type: 'platform', x: 865, y: 222, w: 24, h: 160, style: 'brick' },
+          { type: 'hazard', x: 455, y: 525, w: 150, h: 26 },
+          { type: 'chute', x: 790, y: 242, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 4,
+        name: 'Return to Sender',
+        subtitle: 'Turnstile Bounce',
+        hint: 'Set a Turnstile Bumper on the right side of the upper roof to flip the Mail Bot around, then ramp it down to the left terrace.',
+        par: 2,
+        toolbox: { bumper: 2, ramp: 2 },
+        actors: [{ kind: 'bot', x: 350, y: 175, dir: 1 }],
+        fixedParts: [
+          { type: 'platform', x: 475, y: 220, w: 370, h: 24, style: 'roof' },
+          { type: 'platform', x: 215, y: 390, w: 310, h: 24, style: 'roof' },
+          { type: 'platform', x: 65, y: 320, w: 24, h: 165, style: 'brick' },
+          { type: 'chute', x: 135, y: 342, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 5,
+        name: 'Seal & Unlock',
+        subtitle: 'Telegraph Wires',
+        hint: 'Aim a Brass Ramp under the falling Mail Sphere so it rolls across the Crimson Switch—opening the wired gate for the Mail Bot below!',
+        par: 1,
+        toolbox: { ramp: 2, spring: 1 },
+        actors: [
+          { kind: 'bot', x: 110, y: 375, dir: 1, goal: true },
+          { kind: 'parcel', x: 205, y: 105, vx: 35, goal: false },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 465, y: 235, w: 310, h: 20, style: 'wood' },
+          { type: 'switch', x: 495, y: 219, w: 58, h: 12, channel: 'A', latch: true },
+          { type: 'platform', x: 475, y: 425, w: 800, h: 24, style: 'roof' },
+          { type: 'platform', x: 885, y: 355, w: 24, h: 165, style: 'brick' },
+          { type: 'gate', x: 645, y: 365, w: 96, h: 16, angle: Math.PI / 2, channel: 'A' },
+          { type: 'platform', x: 645, y: 295, w: 30, h: 44, style: 'brick' },
+          { type: 'chute', x: 805, y: 378, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 6,
+        name: 'Parcel Catapult',
+        subtitle: 'Counterweight Launch',
+        hint: 'Place the Catapult Seesaw under the Mail Parcel so it sits on the right arm, then place a gentle Brass Ramp to drop the 5kg Iron Weight onto the left arm!',
+        par: 2,
+        toolbox: { seesaw: 1, ramp: 2 },
+        actors: [
+          { kind: 'parcel', x: 482, y: 385, vx: 0, goal: true },
+          { kind: 'weight', x: 105, y: 115, vx: 65, goal: false },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 110, y: 165, w: 120, h: 20, style: 'wood' },
+          { type: 'platform', x: 430, y: 465, w: 340, h: 24, style: 'roof' },
+          { type: 'platform', x: 775, y: 265, w: 270, h: 24, style: 'roof' },
+          { type: 'platform', x: 915, y: 175, w: 24, h: 205, style: 'brick' },
+          { type: 'chute', x: 842, y: 217, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 7,
+        name: 'Updraft Alley',
+        subtitle: 'Chimney Breeze',
+        hint: 'Place a Turbine Fan at the bottom of the courtyard alley tilted slightly right—lofting the light Mail Sphere cleanly up onto the high balcony!',
+        par: 1,
+        toolbox: { fan: 2, ramp: 2 },
+        actors: [{ kind: 'parcel', x: 125, y: 235, vx: 110, goal: true }],
+        fixedParts: [
+          { type: 'platform', x: 175, y: 295, w: 220, h: 20, angle: 0.22, style: 'roof' },
+          { type: 'platform', x: 385, y: 495, w: 280, h: 24, style: 'roof' },
+          { type: 'platform', x: 255, y: 415, w: 22, h: 180, style: 'brick' },
+          { type: 'platform', x: 525, y: 380, w: 22, h: 240, style: 'brick' },
+          { type: 'platform', x: 715, y: 265, w: 380, h: 24, style: 'roof' },
+          { type: 'platform', x: 910, y: 197, w: 24, h: 160, style: 'brick' },
+          { type: 'chute', x: 825, y: 217, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 8,
+        name: 'Iron Post',
+        subtitle: 'Magnetic Hoist',
+        hint: 'Mount an Electromagnet above the Crimson Switch to yank the Heavy 5kg Weight across the gap—opening the trapdoor under the Mail Bot!',
+        par: 1,
+        toolbox: { magnet: 2, ramp: 2 },
+        actors: [
+          { kind: 'weight', x: 125, y: 185, vx: 125, goal: false },
+          { kind: 'bot', x: 695, y: 175, dir: 1, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 180, y: 225, w: 225, h: 20, style: 'wood' },
+          { type: 'platform', x: 430, y: 205, w: 135, h: 20, style: 'wood' },
+          { type: 'platform', x: 495, y: 168, w: 18, h: 90, style: 'brick' },
+          { type: 'switch', x: 440, y: 189, w: 58, h: 12, channel: 'A', latch: true, minMass: 3.0 },
+          { type: 'platform', x: 670, y: 220, w: 96, h: 20, style: 'roof' },
+          { type: 'gate', x: 766, y: 220, w: 96, h: 16, angle: 0, channel: 'A' },
+          { type: 'platform', x: 842, y: 220, w: 62, h: 20, style: 'roof' },
+          { type: 'platform', x: 878, y: 155, w: 22, h: 150, style: 'brick' },
+          { type: 'platform', x: 628, y: 155, w: 22, h: 150, style: 'brick' },
+          { type: 'platform', x: 770, y: 430, w: 270, h: 24, style: 'roof' },
+          { type: 'platform', x: 635, y: 365, w: 22, h: 155, style: 'brick' },
+          { type: 'platform', x: 910, y: 365, w: 22, h: 155, style: 'brick' },
+          { type: 'chute', x: 838, y: 382, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 9,
+        name: 'Domino Dispatch',
+        subtitle: 'Chain Reaction',
+        hint: 'Line up two Domino Racks along the middle ledge so the rolling Mail Sphere tips them over the brass curb to smack the Crimson Switch!',
+        par: 2,
+        toolbox: { domino: 3, ramp: 2 },
+        actors: [
+          { kind: 'parcel', x: 125, y: 145, vx: 115, goal: false },
+          { kind: 'bot', x: 130, y: 390, dir: 1, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 195, y: 215, w: 225, h: 20, angle: 0.14, style: 'wood' },
+          { type: 'platform', x: 465, y: 255, w: 340, h: 20, style: 'wood' },
+          { type: 'platform', x: 392, y: 237, w: 12, h: 16, style: 'brass' },
+          { type: 'switch', x: 560, y: 239, w: 58, h: 12, channel: 'A', latch: true },
+          { type: 'platform', x: 475, y: 440, w: 790, h: 24, style: 'roof' },
+          { type: 'platform', x: 880, y: 375, w: 24, h: 155, style: 'brick' },
+          { type: 'gate', x: 655, y: 380, w: 96, h: 16, angle: Math.PI / 2, channel: 'A' },
+          { type: 'platform', x: 655, y: 312, w: 28, h: 42, style: 'brick' },
+          { type: 'chute', x: 805, y: 392, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 10,
+        name: 'Special Drop',
+        subtitle: 'Trigger & Launch',
+        hint: 'Place the Catapult Seesaw beneath the waiting Mail Parcel—the Mail Bot triggers the Teal Dropper to slam the left arm and fling the Parcel onto the high balcony!',
+        par: 1,
+        toolbox: { seesaw: 1, ramp: 2, spring: 1 },
+        actors: [
+          { kind: 'bot', x: 105, y: 145, dir: 1, goal: false },
+          { kind: 'parcel', x: 505, y: 382, vx: 0, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 195, y: 190, w: 260, h: 20, style: 'roof' },
+          { type: 'platform', x: 318, y: 155, w: 18, h: 65, style: 'brick' },
+          { type: 'switch', x: 255, y: 174, w: 58, h: 12, channel: 'B', latch: true },
+          { type: 'dropper', x: 392, y: 125, w: 52, h: 42, channel: 'B' },
+          { type: 'platform', x: 445, y: 465, w: 310, h: 24, style: 'roof' },
+          { type: 'platform', x: 765, y: 268, w: 265, h: 24, style: 'roof' },
+          { type: 'platform', x: 905, y: 198, w: 24, h: 165, style: 'brick' },
+          { type: 'chute', x: 830, y: 220, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 11,
+        name: 'Double Sort',
+        subtitle: 'Twin Deliveries',
+        hint: 'Route BOTH the Wind-Up Bot (left) and Mail Sphere (right) into the central Dispatch Chute—try a Spring or Conveyor on the left and a Ramp on the right!',
+        par: 2,
+        toolbox: { conveyor: 2, spring: 1, bumper: 1, ramp: 2 },
+        actors: [
+          { kind: 'bot', x: 115, y: 350, dir: 1, goal: true },
+          { kind: 'parcel', x: 845, y: 150, vx: -95, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 185, y: 395, w: 245, h: 24, style: 'roof' },
+          { type: 'platform', x: 785, y: 205, w: 255, h: 22, style: 'roof' },
+          { type: 'platform', x: 485, y: 356, w: 235, h: 24, style: 'roof' },
+          { type: 'chute', x: 485, y: 308, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 12,
+        name: 'Cut the Current',
+        subtitle: 'Magnetic Release',
+        hint: 'The Crimson Switch cuts power to the overhead Electromagnet, dropping the Heavy Weight onto your Catapult Seesaw to fling the Parcel right over the clocktower wall!',
+        par: 1,
+        toolbox: { seesaw: 1, ramp: 2, fan: 1, spring: 1 },
+        actors: [
+          { kind: 'bot', x: 95, y: 135, dir: 1, goal: false },
+          { kind: 'weight', x: 328, y: 158, vx: 0, vy: 0, goal: false },
+          { kind: 'parcel', x: 446, y: 382, vx: 0, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 150, y: 180, w: 195, h: 20, style: 'roof' },
+          { type: 'platform', x: 240, y: 145, w: 18, h: 65, style: 'brick' },
+          { type: 'switch', x: 195, y: 164, w: 58, h: 12, channel: 'A', latch: true },
+          { type: 'magnet', x: 328, y: 108, w: 54, h: 32, angle: 0, channel: 'A', range: 170, strength: 1850 },
+          { type: 'platform', x: 385, y: 465, w: 300, h: 24, style: 'roof' },
+          { type: 'platform', x: 550, y: 375, w: 24, h: 175, style: 'brick' },
+          { type: 'platform', x: 745, y: 315, w: 310, h: 24, style: 'roof' },
+          { type: 'platform', x: 905, y: 248, w: 24, h: 160, style: 'brick' },
+          { type: 'chute', x: 825, y: 267, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 13,
+        name: 'Belltower Cascade',
+        subtitle: 'Three-Stage Machine',
+        hint: 'Topple Dominoes onto the Crimson Switch to trigger the Weight Dropper onto your Seesaw—then place a Turbine Fan under the flight arc to boost the Parcel into the high Belltower Chute!',
+        par: 3,
+        toolbox: { domino: 2, seesaw: 1, fan: 2, ramp: 2, spring: 1 },
+        actors: [
+          { kind: 'parcel', x: 92, y: 125, vx: 115, goal: false },
+          { kind: 'parcel', x: 472, y: 392, vx: 0, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 195, y: 168, w: 280, h: 18, style: 'wood' },
+          { type: 'platform', x: 180, y: 151, w: 12, h: 16, style: 'brass' },
+          { type: 'switch', x: 295, y: 153, w: 54, h: 12, channel: 'A', latch: true },
+          { type: 'dropper', x: 362, y: 125, w: 52, h: 42, channel: 'A' },
+          { type: 'platform', x: 410, y: 480, w: 300, h: 24, style: 'roof' },
+          { type: 'platform', x: 775, y: 245, w: 260, h: 24, style: 'roof' },
+          { type: 'platform', x: 912, y: 128, w: 24, h: 255, style: 'brick' },
+          { type: 'chute', x: 840, y: 197, w: 66, h: 68 },
+        ],
+      },
+      {
+        id: 14,
+        name: 'Grand Dispatch',
+        subtitle: 'Master Clockwork',
+        hint: 'Guide the Mail Sphere across Crimson Switch A (releasing the Weight onto Teal Switch B to open the Grand Gate!), then route BOTH the Sphere and Mail Bot across the chasm into the Grand Chute!',
+        par: 4,
+        toolbox: { ramp: 3, conveyor: 2, spring: 2, seesaw: 1, fan: 2, magnet: 1, domino: 2, bumper: 1 },
+        actors: [
+          { kind: 'parcel', x: 95, y: 105, vx: 115, goal: true },
+          { kind: 'bot', x: 95, y: 405, dir: 1, goal: true },
+        ],
+        fixedParts: [
+          { type: 'platform', x: 155, y: 155, w: 195, h: 20, style: 'roof' },
+          { type: 'platform', x: 405, y: 215, w: 170, h: 20, style: 'wood' },
+          { type: 'switch', x: 405, y: 199, w: 58, h: 12, channel: 'A', latch: true },
+          { type: 'dropper', x: 635, y: 115, w: 52, h: 42, channel: 'A' },
+          { type: 'platform', x: 635, y: 265, w: 125, h: 20, style: 'wood' },
+          { type: 'switch', x: 635, y: 249, w: 58, h: 12, channel: 'B', latch: true, minMass: 3.0 },
+          { type: 'platform', x: 225, y: 455, w: 340, h: 24, style: 'roof' },
+          { type: 'platform', x: 715, y: 455, w: 380, h: 24, style: 'roof' },
+          { type: 'hazard', x: 460, y: 535, w: 115, h: 24 },
+          { type: 'gate', x: 700, y: 395, w: 96, h: 16, angle: Math.PI / 2, channel: 'B' },
+          { type: 'platform', x: 700, y: 325, w: 28, h: 44, style: 'brick' },
+          { type: 'platform', x: 912, y: 388, w: 24, h: 160, style: 'brick' },
+          { type: 'chute', x: 830, y: 407, w: 66, h: 68 },
+        ],
+      },
+    ];
+
+    const SANDBOX_LEVEL = {
+      id: 0,
+      isSandbox: true,
+      name: 'Sandbox Workshop',
+      subtitle: 'Free-Build Rooftop',
+      hint: 'Experiment freely! Drag any contraptions, Bots, Parcels, or 5kg Weights onto the rooftop—or tap ✨ Demo to load a working chain reaction.',
+      par: 99,
+      toolbox: {
+        ramp: 99, conveyor: 99, spring: 99, seesaw: 99, fan: 99, magnet: 99, domino: 99, bumper: 99,
+        spawn_bot: 99, spawn_parcel: 99, spawn_weight: 99,
+      },
+      actors: [],
+      fixedParts: [
+        { type: 'platform', x: 480, y: 525, w: 880, h: 24, style: 'roof' },
+        { type: 'platform', x: 925, y: 450, w: 22, h: 170, style: 'brick' },
+        { type: 'chute', x: 855, y: 477, w: 66, h: 68 },
+      ],
+    };
+
+    const SANDBOX_DEMO_PARTS = [
+      { type: 'spawn_parcel', x: 110, y: 110, dir: 1 },
+      { type: 'ramp', x: 185, y: 175, angle: 0.28 },
+      { type: 'ramp', x: 350, y: 245, angle: 0 },
+      { type: 'domino', x: 345, y: 210 },
+      { type: 'spawn_parcel', x: 406, y: 220, dir: 1 },
+      { type: 'conveyor', x: 520, y: 270, angle: 0.12, dir: 1 },
+      { type: 'spring', x: 665, y: 498, angle: 0.34 },
+      { type: 'spawn_bot', x: 145, y: 490, dir: 1 },
+      { type: 'bumper', x: 790, y: 310 },
+    ];
+
+    global.SprocketCore = {
+      WORLD_W, WORLD_H, DT, GRAVITY, PART_CATALOG, CHANNELS,
+      Simulation, LEVELS, SANDBOX_LEVEL, SANDBOX_DEMO_PARTS,
+    };
+  })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+
+  <!-- PROCEDURAL WEB AUDIO, ILLUSTRATED CANVAS RENDERER & INTERACTIVE APP -->
+  <script>
+  (() => {
+    'use strict';
+    const {
+      WORLD_W, WORLD_H, DT, PART_CATALOG, CHANNELS,
+      Simulation, LEVELS, SANDBOX_LEVEL, SANDBOX_DEMO_PARTS,
+    } = window.SprocketCore;
+
+    // ============================================================
+    // PROCEDURAL WEB AUDIO FOLEY SYNTHESIZER
+    // ============================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = localStorage.getItem('sprocket_post_mute') === '1';
+      }
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+      toggle() {
+        this.muted = !this.muted;
+        localStorage.setItem('sprocket_post_mute', this.muted ? '1' : '0');
+        return !this.muted;
+      }
+      tone(freq, freqEnd, dur, type = 'sine', gain = 0.14, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      noise(dur, filterFreq = 1200, gain = 0.08, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(filterFreq, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(gain, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt).connect(g).connect(this.ctx.destination);
+        src.start(t);
+      }
+      play(evt) {
+        if (this.muted) return;
+        this.unlock();
+        switch (evt.type) {
+          case 'place':
+            this.tone(420, 620, 0.06, 'triangle', 0.11);
+            this.noise(0.035, 1900, 0.05);
+            break;
+          case 'tick':
+            this.tone(760, 520, 0.028, 'triangle', 0.06);
+            break;
+          case 'delete':
+            this.tone(360, 180, 0.08, 'triangle', 0.09);
+            break;
+          case 'spring':
+            this.tone(185, 640, 0.20, 'triangle', 0.18);
+            this.tone(340, 790, 0.16, 'sine', 0.10, 0.02);
+            break;
+          case 'catapult':
+            this.tone(140, 520, 0.22, 'sawtooth', 0.10);
+            this.noise(0.08, 650, 0.12);
+            break;
+          case 'bumper':
+            this.tone(660, 980, 0.14, 'sine', 0.15);
+            this.tone(1320, 1180, 0.11, 'triangle', 0.08);
+            break;
+          case 'domino': {
+            const pitch = 580 + ((evt.idx || 0) % 7) * 55;
+            this.tone(pitch, pitch * 0.72, 0.045, 'triangle', 0.11);
+            this.noise(0.025, 2200, 0.06);
+            break;
+          }
+          case 'switch':
+            this.tone(520, 880, 0.08, 'square', 0.07);
+            this.tone(880, 1175, 0.09, 'triangle', 0.09, 0.03);
+            break;
+          case 'gate':
+            this.noise(0.18, 900, 0.09);
+            this.tone(240, 360, 0.14, 'triangle', 0.08);
+            break;
+          case 'dropper':
+            this.tone(460, 290, 0.09, 'square', 0.07);
+            this.noise(0.06, 1500, 0.07);
+            break;
+          case 'turn':
+            this.tone(480, 340, 0.045, 'triangle', 0.07);
+            break;
+          case 'hit': {
+            const v = Math.min(1, (evt.impact || 150) / 450);
+            const f = evt.kind === 'weight' ? 125 : 220;
+            this.tone(f, f * 0.45, 0.09, 'triangle', 0.14 * v);
+            this.noise(0.05, evt.kind === 'weight' ? 420 : 1100, 0.08 * v);
+            break;
+          }
+          case 'deliver':
+            this.noise(0.12, 700, 0.09);
+            this.tone(523.25, 523.25, 0.14, 'triangle', 0.14, 0.02);
+            this.tone(659.25, 659.25, 0.18, 'triangle', 0.14, 0.09);
+            this.tone(783.99, 783.99, 0.24, 'sine', 0.15, 0.16);
+            break;
+          case 'win':
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+              this.tone(n, n, 0.26, 'triangle', 0.13, i * 0.085);
+            });
+            break;
+          case 'fail':
+            this.tone(220, 115, 0.26, 'sawtooth', 0.09);
+            this.noise(0.12, 500, 0.07);
+            break;
+        }
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ============================================================
+    // PROGRESS PERSISTENCE
+    // ============================================================
+    const STORE_KEY = 'sprocket_post_progress_v1';
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {};
+      } catch { return {}; }
+    }
+    function saveProgress(prog) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(prog)); } catch {}
+    }
+
+    // ============================================================
+    // TOOLBOX VECTOR ICONS
+    // ============================================================
+    const TOOL_META = {
+      ...PART_CATALOG,
+      spawn_bot: { name: 'Wind-Up Bot', short: '+ Bot', w: 34, h: 34, rotatable: false, flippable: true },
+      spawn_parcel: { name: 'Mail Sphere', short: '+ Parcel', w: 32, h: 32, rotatable: false, flippable: true },
+      spawn_weight: { name: '5kg Weight', short: '+ Weight', w: 36, h: 36, rotatable: false, flippable: false },
+    };
+
+    function getToolIconSVG(type) {
+      switch (type) {
+        case 'ramp':
+          return `<svg viewBox="0 0 36 26"><path d="M4 19 L32 8" stroke="#e7b55a" stroke-width="5.5" stroke-linecap="round"/><path d="M5 19 L31 8.5" stroke="#8a5620" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="17.8" r="1.4" fill="#fff1cc"/><circle cx="29" cy="9.2" r="1.4" fill="#fff1cc"/></svg>`;
+        case 'conveyor':
+          return `<svg viewBox="0 0 36 26"><rect x="3" y="8" width="30" height="10" rx="5" fill="#4f3b28" stroke="#e7b55a" stroke-width="2"/><circle cx="9" cy="13" r="3.2" fill="#e7b55a"/><circle cx="27" cy="13" r="3.2" fill="#e7b55a"/><path d="M15 13h7m-2.5-2.5L22 13l-2.5 2.5" stroke="#fff2cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        case 'spring':
+          return `<svg viewBox="0 0 36 26"><rect x="6" y="19" width="24" height="4" rx="2" fill="#b9893d"/><path d="M11 19 L25 16 L11 13 L25 10" stroke="#e8a84a" stroke-width="2.3" fill="none" stroke-linejoin="round"/><rect x="6" y="5" width="24" height="5" rx="2.5" fill="#e05043" stroke="#f8d88e" stroke-width="1.3"/></svg>`;
+        case 'seesaw':
+          return `<svg viewBox="0 0 36 26"><polygon points="18,13 12,23 24,23" fill="#708796" stroke="#c8d6df" stroke-width="1.3"/><path d="M4 15 L32 10" stroke="#e7b55a" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="12.5" r="2.5" fill="#fff2cf"/></svg>`;
+        case 'fan':
+          return `<svg viewBox="0 0 36 26"><rect x="9" y="12" width="18" height="11" rx="3" fill="#c96b3e" stroke="#f2c56b" stroke-width="1.6"/><path d="M12 9c2-4 4-4 6-7M18 9c0-4 1-4 1-7M24 9c-1-4-3-4-4-7" stroke="#9be8e1" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>`;
+        case 'magnet':
+          return `<svg viewBox="0 0 36 26"><path d="M9 19V11a9 9 0 0 1 18 0v8" fill="none" stroke="#cf6f42" stroke-width="5" stroke-linecap="round"/><rect x="6.5" y="17" width="5" height="5" rx="1" fill="#e25447"/><rect x="24.5" y="17" width="5" height="5" rx="1" fill="#dbe5ec"/></svg>`;
+        case 'domino':
+          return `<svg viewBox="0 0 36 26"><rect x="6" y="6" width="5.5" height="17" rx="1.5" fill="#f5e6c8" stroke="#b9893d" stroke-width="1.2"/><rect x="15" y="6" width="5.5" height="17" rx="1.5" fill="#f5e6c8" stroke="#b9893d" stroke-width="1.2"/><rect x="24" y="6" width="5.5" height="17" rx="1.5" fill="#f5e6c8" stroke="#b9893d" stroke-width="1.2"/><circle cx="8.8" cy="10.5" r="1.2" fill="#d9483b"/><circle cx="17.8" cy="10.5" r="1.2" fill="#d9483b"/><circle cx="26.8" cy="10.5" r="1.2" fill="#d9483b"/></svg>`;
+        case 'bumper':
+          return `<svg viewBox="0 0 36 26"><circle cx="18" cy="13" r="9.5" fill="#e05043" stroke="#f8d88e" stroke-width="2.4"/><circle cx="18" cy="13" r="4.5" fill="#f8d88e"/></svg>`;
+        case 'spawn_bot':
+          return `<svg viewBox="0 0 36 26"><rect x="10" y="6" width="16" height="14" rx="6" fill="#e7b55a" stroke="#fff0c9" stroke-width="1.4"/><circle cx="15" cy="12" r="2" fill="#1b2d3b"/><circle cx="21" cy="12" r="2" fill="#1b2d3b"/><path d="M5 13h4" stroke="#f8d88e" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        case 'spawn_parcel':
+          return `<svg viewBox="0 0 36 26"><circle cx="18" cy="13" r="9" fill="#c97a46" stroke="#f8d88e" stroke-width="1.8"/><circle cx="18" cy="13" r="3.4" fill="#d9483b"/></svg>`;
+        case 'spawn_weight':
+          return `<svg viewBox="0 0 36 26"><circle cx="18" cy="14" r="9" fill="#465663" stroke="#9eb2c2" stroke-width="1.6"/><text x="18" y="17" text-anchor="middle" font-size="8" font-weight="800" fill="#eef4f8">5kg</text></svg>`;
+        default:
+          return '';
+      }
+    }
+
+    // ============================================================
+    // APPLICATION STATE
+    // ============================================================
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const stageFrame = document.getElementById('stage-frame');
+
+    const state = {
+      levelIdx: 0,
+      isSandbox: false,
+      mode: 'edit', // 'edit' | 'run'
+      speed: 1,
+      showGhost: true,
+      userParts: [],
+      selectedId: null,
+      ghostTrails: [],
+      sim: null,
+      progress: loadProgress(),
+      // Visual-only particles & ambient clock
+      particles: [],
+      bgTime: 0,
+      // Interaction drag state
+      drag: null, // { kind:'move'|'rotate'|'new', partId, offsetX, offsetY, startAngle }
+      hoverPartId: null,
+      nextPartUid: 1,
+    };
+
+    function currentLevel() {
+      return state.isSandbox ? SANDBOX_LEVEL : LEVELS[state.levelIdx];
+    }
+
+    // ============================================================
+    // DOM REFERENCES
+    // ============================================================
+    const elLvlNum = document.getElementById('hud-lvl-num');
+    const elLvlName = document.getElementById('hud-lvl-name');
+    const elGoal = document.getElementById('hud-goal');
+    const elChipGoal = document.getElementById('chip-goal');
+    const elParts = document.getElementById('hud-parts');
+    const elChipPar = document.getElementById('chip-par');
+    const elToolbox = document.getElementById('toolbox');
+    const elRunBtn = document.getElementById('btn-run');
+    const elRunIcon = document.getElementById('run-icon');
+    const elRunLbl = document.getElementById('run-lbl');
+    const elSpeedBtn = document.getElementById('btn-speed');
+    const elSpeedLbl = document.getElementById('speed-lbl');
+    const elGhostBtn = document.getElementById('btn-ghost');
+    const elSoundBtn = document.getElementById('btn-sound');
+    const elDemoBtn = document.getElementById('btn-demo');
+    const elHintBar = document.getElementById('hint-bar');
+    const elHintText = document.getElementById('hint-text');
+    const elPartControls = document.getElementById('part-controls');
+    const elPcAngle = document.getElementById('pc-angle');
+    const elPcRotL = document.getElementById('pc-rot-l');
+    const elPcRotR = document.getElementById('pc-rot-r');
+    const elPcFlip = document.getElementById('pc-flip');
+    const elFailToast = document.getElementById('fail-toast');
+    const elFailMsg = document.getElementById('fail-msg');
+    const elWinOverlay = document.getElementById('win-overlay');
+    const elModalLevels = document.getElementById('modal-levels');
+    const elModalHelp = document.getElementById('modal-help');
+
+    // ============================================================
+    // LEVEL LOADING & TOOLBOX MANAGEMENT
+    // ============================================================
+    function loadLevel(idx, sandbox = false) {
+      state.isSandbox = sandbox;
+      if (!sandbox) state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      state.mode = 'edit';
+      state.sim = null;
+      state.userParts = [];
+      state.selectedId = null;
+      state.ghostTrails = [];
+      state.particles = [];
+      elHintBar.classList.add('hidden');
+      elFailToast.classList.add('hidden');
+      elWinOverlay.classList.add('hidden');
+      elDemoBtn.style.display = sandbox ? 'inline-grid' : 'none';
+      elChipPar.style.display = sandbox ? 'none' : 'inline-flex';
+      syncUI();
+      buildToolbox();
+    }
+
+    function countUsed(type) {
+      return state.userParts.filter((p) => p.type === type).length;
+    }
+
+    function remainingCount(type) {
+      const lv = currentLevel();
+      const total = lv.toolbox[type] || 0;
+      if (total >= 99) return 99;
+      return Math.max(0, total - countUsed(type));
+    }
+
+    function buildToolbox() {
+      const lv = currentLevel();
+      elToolbox.innerHTML = '';
+      for (const [type, qty] of Object.entries(lv.toolbox)) {
+        const meta = TOOL_META[type];
+        if (!meta) continue;
+        const rem = remainingCount(type);
+        const btn = document.createElement('button');
+        btn.className = 'tool-card' + (type.startsWith('spawn_') ? ' sandbox-actor' : '');
+        btn.dataset.type = type;
+        btn.title = `${meta.name}: ${meta.desc || 'Spawn onto rooftop'}`;
+        btn.disabled = state.mode === 'run' || rem <= 0;
+        btn.innerHTML = `
+          ${getToolIconSVG(type)}
+          <span class="t-name">${meta.short}</span>
+          <span class="t-count">${qty >= 99 ? '∞' : '×' + rem}</span>
+        `;
+        btn.addEventListener('pointerdown', (e) => {
+          if (state.mode !== 'edit' || remainingCount(type) <= 0) return;
+          e.preventDefault();
+          sfx.unlock();
+          spawnUserPartFromTool(type, e);
+        });
+        elToolbox.appendChild(btn);
+      }
+    }
+
+    function spawnUserPartFromTool(type, pointerEvent) {
+      const pt = clientToWorld(pointerEvent.clientX, pointerEvent.clientY);
+      const inCanvas = pt.x >= 40 && pt.x <= WORLD_W - 40 && pt.y >= 40 && pt.y <= WORLD_H - 40;
+      const part = {
+        id: 'u_' + (state.nextPartUid++),
+        type,
+        x: inCanvas ? pt.x : WORLD_W * 0.5 + ((state.userParts.length * 29) % 120 - 60),
+        y: inCanvas ? pt.y : WORLD_H * 0.48 + ((state.userParts.length * 23) % 80 - 40),
+        angle: 0,
+        dir: 1,
+      };
+      state.userParts.push(part);
+      state.selectedId = part.id;
+      sfx.play({ type: 'place' });
+      buildToolbox();
+      syncUI();
+
+      // Begin dragging immediately so drag-from-toolbox feels seamless!
+      state.drag = {
+        kind: 'move',
+        partId: part.id,
+        offsetX: 0,
+        offsetY: 0,
+        fromTool: true,
+        moved: false,
+        startClientX: pointerEvent.clientX,
+        startClientY: pointerEvent.clientY,
+      };
+      window.addEventListener('pointermove', onWindowPointerMove);
+      window.addEventListener('pointerup', onWindowPointerUp);
+    }
+
+    function syncUI() {
+      const lv = currentLevel();
+      elLvlNum.textContent = state.isSandbox ? 'FREE' : 'L' + String(lv.id).padStart(2, '0');
+      elLvlName.textContent = lv.name;
+
+      // Goal counter
+      const sim = state.sim;
+      const totalGoals = sim
+        ? sim.totalGoals
+        : (lv.actors.filter((a) => a.goal !== false && a.kind !== 'weight').length +
+           state.userParts.filter((p) => p.type === 'spawn_bot' || p.type === 'spawn_parcel').length);
+      const delivered = sim ? sim.deliveredCount : 0;
+      elGoal.textContent = `${delivered} / ${totalGoals}`;
+      elChipGoal.classList.toggle('good', totalGoals > 0 && delivered >= totalGoals);
+
+      // Parts vs Par
+      const used = state.userParts.length;
+      elParts.textContent = `${used} / Par ${lv.par}`;
+
+      // Run button
+      const isRun = state.mode === 'run';
+      elRunBtn.classList.toggle('running', isRun);
+      elRunIcon.textContent = isRun ? '■' : '▶';
+      elRunLbl.textContent = isRun ? 'EDIT' : 'RUN';
+
+      elSpeedLbl.textContent = state.speed + '×';
+      elSpeedBtn.classList.toggle('fast', state.speed > 1);
+      elGhostBtn.classList.toggle('active', state.showGhost);
+      elSoundBtn.classList.toggle('active', !sfx.muted);
+      elSoundBtn.textContent = sfx.muted ? '🔇' : '🔊';
+
+      updatePartControlsOverlay();
+    }
+
+    function getSelectedPart() {
+      if (state.mode !== 'edit' || !state.selectedId) return null;
+      return state.userParts.find((p) => p.id === state.selectedId) || null;
+    }
+
+    function updatePartControlsOverlay() {
+      const p = getSelectedPart();
+      if (!p || state.drag) {
+        elPartControls.classList.add('hidden');
+        return;
+      }
+      const meta = TOOL_META[p.type] || {};
+      elPartControls.classList.remove('hidden');
+      const pxPct = (p.x / WORLD_W) * 100;
+      const pyPct = (Math.max(58, p.y - 46) / WORLD_H) * 100;
+      elPartControls.style.left = Math.max(14, Math.min(86, pxPct)) + '%';
+      elPartControls.style.top = Math.max(12, Math.min(88, pyPct)) + '%';
+
+      const canRot = !!meta.rotatable;
+      elPcRotL.style.display = canRot ? 'inline-flex' : 'none';
+      elPcRotR.style.display = canRot ? 'inline-flex' : 'none';
+      elPcAngle.style.display = canRot ? 'inline-block' : 'none';
+      elPcAngle.textContent = Math.round((p.angle * 180) / Math.PI) + '°';
+      elPcFlip.style.display = meta.flippable ? 'inline-flex' : 'none';
+    }
+
+    // ============================================================
+    // SIMULATION START / STOP / STEP
+    // ============================================================
+    function startRun() {
+      if (state.mode === 'run') return;
+      sfx.unlock();
+      state.mode = 'run';
+      state.selectedId = null;
+      state.particles = [];
+      elFailToast.classList.add('hidden');
+      elWinOverlay.classList.add('hidden');
+      elHintBar.classList.add('hidden');
+
+      state.sim = new Simulation(currentLevel(), state.userParts);
+      buildToolbox();
+      syncUI();
+    }
+
+    function stopRun(keepGhost = true) {
+      if (state.mode === 'edit') return;
+      if (keepGhost && state.sim) {
+        state.ghostTrails = state.sim.getGhostTrails();
+      }
+      state.mode = 'edit';
+      state.sim = null;
+      state.particles = [];
+      elFailToast.classList.add('hidden');
+      elWinOverlay.classList.add('hidden');
+      buildToolbox();
+      syncUI();
+    }
+
+    function onLevelWon(sim) {
+      const lv = currentLevel();
+      const used = state.userParts.length;
+      const isPar = used <= lv.par;
+
+      // Save progress
+      if (!state.isSandbox) {
+        const prev = state.progress[lv.id];
+        if (!prev || used < prev.bestParts) {
+          state.progress[lv.id] = { solved: true, bestParts: used, par: isPar };
+        } else if (isPar) {
+          prev.par = true;
+        }
+        saveProgress(state.progress);
+      }
+
+      document.getElementById('win-seal').className = 'wax-seal' + (isPar ? ' gold' : '');
+      document.getElementById('win-seal').textContent = isPar ? '★' : '✓';
+      document.getElementById('win-title').textContent = isPar ? 'Gold Par Dispatch!' : 'Special Delivery!';
+      document.getElementById('win-sub').textContent = isPar
+        ? `Clockwork perfection on ${lv.name}!`
+        : `${lv.name} solved! Try solving in ${lv.par} part${lv.par === 1 ? '' : 's'} for the Gold Par Seal.`;
+      document.getElementById('win-time').textContent = sim.time.toFixed(2) + 's';
+      document.getElementById('win-parts').textContent = `${used} / ${lv.par}`;
+      document.getElementById('win-badge').textContent = isPar ? 'Gold Par' : 'Brass Seal';
+
+      const nextBtn = document.getElementById('btn-win-next');
+      if (state.levelIdx >= LEVELS.length - 1) {
+        nextBtn.textContent = 'Open Sandbox ⚙';
+      } else {
+        nextBtn.textContent = 'Next Dispatch →';
+      }
+      elWinOverlay.classList.remove('hidden');
+      spawnParticles(WORLD_W * 0.5, WORLD_H * 0.35, 34, '#f8d88e');
+    }
+
+    // ============================================================
+    // VISUAL-ONLY PARTICLES (NEVER AFFECTS PHYSICS DETERMINISM)
+    // ============================================================
+    function spawnParticles(x, y, count, color, speed = 150) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = (0.3 + Math.random() * 0.8) * speed;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 40,
+          life: 0.45 + Math.random() * 0.4,
+          maxLife: 0.85,
+          r: 2 + Math.random() * 3.5,
+          color,
+        });
+      }
+    }
+
+    function handleSimEvents(sim) {
+      while (sim.events.length > 0) {
+        const ev = sim.events.shift();
+        sfx.play(ev);
+        if (ev.type === 'spring') spawnParticles(ev.x, ev.y - 8, 12, '#f8d88e', 170);
+        else if (ev.type === 'catapult') spawnParticles(ev.x, ev.y, 14, '#f2c56b', 200);
+        else if (ev.type === 'bumper') spawnParticles(ev.x, ev.y, 10, '#ff8a7a', 150);
+        else if (ev.type === 'switch') spawnParticles(ev.x, ev.y - 6, 10, CHANNELS[ev.channel]?.color || '#e7b55a', 130);
+        else if (ev.type === 'dropper') spawnParticles(ev.x, ev.y + 16, 8, '#dce7ef', 110);
+        else if (ev.type === 'deliver') spawnParticles(ev.x, ev.y, 26, '#7ae2b5', 220);
+        else if (ev.type === 'fail') spawnParticles(ev.x, ev.y, 18, '#e05043', 160);
+        else if (ev.type === 'hit' && ev.impact > 180) spawnParticles(ev.x, ev.y, 5, '#e8d8ba', 90);
+      }
+    }
+
+    // ============================================================
+    // POINTER & KEYBOARD INTERACTION (DESKTOP + TOUCH)
+    // ============================================================
+    function clientToWorld(cx, cy) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((cx - rect.left) / rect.width) * WORLD_W,
+        y: ((cy - rect.top) / rect.height) * WORLD_H,
+      };
+    }
+
+    function getRotateHandlePos(p) {
+      const meta = TOOL_META[p.type] || {};
+      const dist = Math.max((meta.w || 60) * 0.5 + 26, 56);
+      return {
+        x: p.x + Math.cos(p.angle) * dist,
+        y: p.y + Math.sin(p.angle) * dist,
+      };
+    }
+
+    function hitTestUserPart(wx, wy, p) {
+      const meta = TOOL_META[p.type] || {};
+      if (p.type === 'bumper') {
+        return Math.hypot(wx - p.x, wy - p.y) <= (meta.r || 22) + 12;
+      }
+      const cos = Math.cos(-(p.angle || 0));
+      const sin = Math.sin(-(p.angle || 0));
+      const dx = wx - p.x;
+      const dy = wy - p.y;
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+      const hw = (meta.w || 60) * 0.5 + 14;
+      const hh = (meta.h || 24) * 0.5 + 16;
+      return Math.abs(lx) <= hw && Math.abs(ly) <= hh;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      if (state.mode !== 'edit') return;
+      const pt = clientToWorld(e.clientX, e.clientY);
+
+      // 1. Check rotate handle of selected part first!
+      const sel = getSelectedPart();
+      if (sel && TOOL_META[sel.type]?.rotatable) {
+        const h = getRotateHandlePos(sel);
+        if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 18) {
+          e.preventDefault();
+          state.drag = { kind: 'rotate', partId: sel.id };
+          updatePartControlsOverlay();
+          window.addEventListener('pointermove', onWindowPointerMove);
+          window.addEventListener('pointerup', onWindowPointerUp);
+          return;
+        }
+      }
+
+      // 2. Hit test placed user parts (top-most first)
+      for (let i = state.userParts.length - 1; i >= 0; i--) {
+        const p = state.userParts[i];
+        if (hitTestUserPart(pt.x, pt.y, p)) {
+          e.preventDefault();
+          state.selectedId = p.id;
+          state.drag = {
+            kind: 'move',
+            partId: p.id,
+            offsetX: p.x - pt.x,
+            offsetY: p.y - pt.y,
+            fromTool: false,
+            moved: false,
+          };
+          sfx.play({ type: 'tick' });
+          updatePartControlsOverlay();
+          window.addEventListener('pointermove', onWindowPointerMove);
+          window.addEventListener('pointerup', onWindowPointerUp);
+          return;
+        }
+      }
+
+      // Clicked empty sky -> deselect
+      state.selectedId = null;
+      updatePartControlsOverlay();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (state.mode !== 'edit' || state.drag) return;
+      const pt = clientToWorld(e.clientX, e.clientY);
+      const sel = getSelectedPart();
+      if (sel && TOOL_META[sel.type]?.rotatable) {
+        const h = getRotateHandlePos(sel);
+        if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 18) {
+          canvas.style.cursor = 'grab';
+          state.hoverPartId = sel.id;
+          return;
+        }
+      }
+      let hit = null;
+      for (let i = state.userParts.length - 1; i >= 0; i--) {
+        if (hitTestUserPart(pt.x, pt.y, state.userParts[i])) {
+          hit = state.userParts[i].id;
+          break;
+        }
+      }
+      state.hoverPartId = hit;
+      canvas.style.cursor = hit ? 'move' : 'default';
+    });
+
+    function onWindowPointerMove(e) {
+      if (!state.drag) return;
+      const p = state.userParts.find((u) => u.id === state.drag.partId);
+      if (!p) return;
+      const pt = clientToWorld(e.clientX, e.clientY);
+
+      if (state.drag.kind === 'move') {
+        if (state.drag.fromTool) {
+          const dist = Math.hypot(e.clientX - state.drag.startClientX, e.clientY - state.drag.startClientY);
+          if (dist > 10) state.drag.moved = true;
+          if (!state.drag.moved) return;
+        }
+        p.x = Math.max(24, Math.min(WORLD_W - 24, Math.round((pt.x + state.drag.offsetX) / 2) * 2));
+        p.y = Math.max(24, Math.min(WORLD_H - 24, Math.round((pt.y + state.drag.offsetY) / 2) * 2));
+      } else if (state.drag.kind === 'rotate') {
+        const raw = Math.atan2(pt.y - p.y, pt.x - p.x);
+        const step = e.shiftKey ? (Math.PI / 180) : ((5 * Math.PI) / 180);
+        const snapped = Math.round(raw / step) * step;
+        if (Math.abs(snapped - p.angle) > 0.01) {
+          p.angle = snapped;
+          sfx.play({ type: 'tick' });
+        }
+      }
+    }
+
+    function onWindowPointerUp() {
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      if (state.drag) {
+        if (state.drag.kind === 'move') sfx.play({ type: 'place' });
+        state.drag = null;
+        updatePartControlsOverlay();
+      }
+    }
+
+    function rotateSelected(degDelta) {
+      const p = getSelectedPart();
+      if (!p || !TOOL_META[p.type]?.rotatable) return;
+      p.angle += (degDelta * Math.PI) / 180;
+      while (p.angle > Math.PI) p.angle -= Math.PI * 2;
+      while (p.angle < -Math.PI) p.angle += Math.PI * 2;
+      sfx.play({ type: 'tick' });
+      updatePartControlsOverlay();
+    }
+
+    function flipSelected() {
+      const p = getSelectedPart();
+      if (!p || !TOOL_META[p.type]?.flippable) return;
+      p.dir = -(p.dir || 1);
+      sfx.play({ type: 'tick' });
+    }
+
+    function deleteSelected() {
+      if (!state.selectedId || state.mode !== 'edit') return;
+      state.userParts = state.userParts.filter((p) => p.id !== state.selectedId);
+      state.selectedId = null;
+      sfx.play({ type: 'delete' });
+      buildToolbox();
+      syncUI();
+    }
+
+    // Button listeners
+    elPcRotL.addEventListener('click', () => rotateSelected(-15));
+    elPcRotR.addEventListener('click', () => rotateSelected(15));
+    elPcFlip.addEventListener('click', () => flipSelected());
+    document.getElementById('pc-del').addEventListener('click', () => deleteSelected());
+
+    elRunBtn.addEventListener('click', () => {
+      if (state.mode === 'edit') startRun();
+      else stopRun(true);
+    });
+    elSpeedBtn.addEventListener('click', () => {
+      state.speed = state.speed === 1 ? 2 : 1;
+      sfx.play({ type: 'tick' });
+      syncUI();
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (state.mode === 'run') stopRun(false);
+      state.userParts = [];
+      state.selectedId = null;
+      state.ghostTrails = [];
+      sfx.play({ type: 'delete' });
+      buildToolbox();
+      syncUI();
+    });
+    elGhostBtn.addEventListener('click', () => {
+      state.showGhost = !state.showGhost;
+      sfx.play({ type: 'tick' });
+      syncUI();
+    });
+    elSoundBtn.addEventListener('click', () => {
+      sfx.unlock();
+      sfx.toggle();
+      syncUI();
+    });
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      elHintText.textContent = currentLevel().hint;
+      elHintBar.classList.toggle('hidden');
+      sfx.play({ type: 'tick' });
+    });
+    document.getElementById('hint-close').addEventListener('click', () => elHintBar.classList.add('hidden'));
+    document.getElementById('btn-fail-edit').addEventListener('click', () => stopRun(true));
+    document.getElementById('btn-win-edit').addEventListener('click', () => stopRun(true));
+    document.getElementById('btn-win-next').addEventListener('click', () => {
+      if (state.levelIdx >= LEVELS.length - 1) loadLevel(0, true);
+      else loadLevel(state.levelIdx + 1, false);
+    });
+    elDemoBtn.addEventListener('click', () => {
+      if (!state.isSandbox) return;
+      if (state.mode === 'run') stopRun(false);
+      state.userParts = SANDBOX_DEMO_PARTS.map((p) => ({
+        ...p,
+        id: 'u_' + (state.nextPartUid++),
+      }));
+      state.selectedId = null;
+      sfx.play({ type: 'place' });
+      buildToolbox();
+      syncUI();
+    });
+
+    // Level Selector Modal
+    function openLevelModal() {
+      const grid = document.getElementById('level-grid');
+      grid.innerHTML = '';
+      LEVELS.forEach((lv, i) => {
+        const p = state.progress[lv.id];
+        const btn = document.createElement('button');
+        btn.className = 'lvl-tile' + (!state.isSandbox && state.levelIdx === i ? ' current' : '');
+        const badge = p?.par
+          ? `<span class="badge-seal gold">★ Par</span>`
+          : p?.solved
+          ? `<span class="badge-seal done">✓ Done</span>`
+          : `<span style="color:#6c8899">Par ${lv.par}</span>`;
+        btn.innerHTML = `
+          <div class="lvl-top"><span>LEVEL ${String(lv.id).padStart(2, '0')}</span>${badge}</div>
+          <div class="lvl-name">${lv.name}</div>
+          <div class="lvl-sub">${lv.subtitle}</div>
+        `;
+        btn.addEventListener('click', () => {
+          elModalLevels.classList.add('hidden');
+          loadLevel(i, false);
+          sfx.play({ type: 'tick' });
+        });
+        grid.appendChild(btn);
+      });
+      elModalLevels.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-levels').addEventListener('click', openLevelModal);
+    document.getElementById('close-levels').addEventListener('click', () => elModalLevels.classList.add('hidden'));
+    document.getElementById('btn-open-sandbox').addEventListener('click', () => {
+      elModalLevels.classList.add('hidden');
+      loadLevel(0, true);
+      sfx.play({ type: 'tick' });
+    });
+    document.getElementById('btn-help').addEventListener('click', () => elModalHelp.classList.remove('hidden'));
+    document.getElementById('close-help').addEventListener('click', () => elModalHelp.classList.add('hidden'));
+    [elModalLevels, elModalHelp].forEach((m) => {
+      m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.mode === 'edit') startRun();
+        else stopRun(true);
+      } else if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') {
+        rotateSelected(-15);
+      } else if (e.key === 'e' || e.key === 'E' || e.key === 'ArrowRight') {
+        rotateSelected(15);
+      } else if (e.key === 'f' || e.key === 'F') {
+        flipSelected();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        deleteSelected();
+      } else if (e.key === 'g' || e.key === 'G') {
+        state.showGhost = !state.showGhost;
+        syncUI();
+      } else if (e.key === 'h' || e.key === 'H') {
+        elHintText.textContent = currentLevel().hint;
+        elHintBar.classList.toggle('hidden');
+      } else if (e.key === 'Escape') {
+        elModalLevels.classList.add('hidden');
+        elModalHelp.classList.add('hidden');
+        state.selectedId = null;
+        updatePartControlsOverlay();
+      }
+    });
+
+    // ============================================================
+    // ILLUSTRATED ROOFTOP CLOCKWORK RENDERER (HTML5 CANVAS)
+    // ============================================================
+    const STARS = Array.from({ length: 38 }, (_, i) => ({
+      x: ((i * 197 + 41) % 940) + 10,
+      y: ((i * 89 + 17) % 210) + 12,
+      r: (i % 3 === 0 ? 1.8 : 1.1),
+      phase: i * 0.9,
+    }));
+
+    function drawGear(cx, cy, r, teeth, rot, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const inner = r * 0.82;
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? r : inner;
+        const x = Math.cos(a) * rad;
+        const y = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      // Instead of destination-out (which cuts the sky!), draw inner hub in sky tone
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? r : inner;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,220,160,0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBackground(t) {
+      // Golden-hour Parisian blueprint twilight sky
+      const sky = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+      sky.addColorStop(0, '#102433');
+      sky.addColorStop(0.52, '#1d3d4e');
+      sky.addColorStop(0.84, '#47555d');
+      sky.addColorStop(1, '#6f5547');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Warm horizon sun-glow
+      const glow = ctx.createRadialGradient(WORLD_W * 0.72, WORLD_H * 0.85, 20, WORLD_W * 0.72, WORLD_H * 0.85, 420);
+      glow.addColorStop(0, 'rgba(244, 178, 96, 0.25)');
+      glow.addColorStop(0.55, 'rgba(218, 126, 74, 0.10)');
+      glow.addColorStop(1, 'rgba(218, 126, 74, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Subtle twinkling stars
+      for (const s of STARS) {
+        const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+        ctx.fillStyle = `rgba(255, 241, 204, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Giant slowly turning clocktower gears in the distance
+      drawGear(780, 470, 125, 16, t * 0.08, 'rgba(25, 45, 58, 0.48)');
+      drawGear(610, 520, 82, 12, -t * 0.12 + 0.4, 'rgba(25, 45, 58, 0.42)');
+      drawGear(165, 505, 95, 14, t * 0.07, 'rgba(25, 45, 58, 0.40)');
+
+      // Distant Parisian rooftop gables & chimneys silhouette
+      ctx.fillStyle = 'rgba(15, 30, 40, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, WORLD_H);
+      ctx.lineTo(0, 455);
+      ctx.lineTo(55, 430); ctx.lineTo(125, 455);
+      ctx.lineTo(145, 455); ctx.lineTo(145, 415); ctx.lineTo(170, 415); ctx.lineTo(170, 458);
+      ctx.lineTo(260, 445); ctx.lineTo(315, 410); ctx.lineTo(375, 445);
+      ctx.lineTo(495, 465); ctx.lineTo(540, 425); ctx.lineTo(585, 465);
+      ctx.lineTo(710, 450); ctx.lineTo(755, 390); ctx.lineTo(800, 450);
+      ctx.lineTo(875, 435); ctx.lineTo(960, 460);
+      ctx.lineTo(WORLD_W, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle drafting corner marks in Edit mode (clean blueprint frame, NO grid lines!)
+      if (state.mode === 'edit') {
+        ctx.strokeStyle = 'rgba(248, 216, 142, 0.22)';
+        ctx.lineWidth = 1.5;
+        const m = 12, l = 18;
+        ctx.beginPath();
+        ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
+        ctx.moveTo(WORLD_W - m - l, m); ctx.lineTo(WORLD_W - m, m); ctx.lineTo(WORLD_W - m, m + l);
+        ctx.moveTo(m, WORLD_H - m - l); ctx.lineTo(m, WORLD_H - m); ctx.lineTo(m + l, WORLD_H - m);
+        ctx.moveTo(WORLD_W - m - l, WORLD_H - m); ctx.lineTo(WORLD_W - m, WORLD_H - m); ctx.lineTo(WORLD_W - m, WORLD_H - m - l);
+        ctx.stroke();
+      }
+    }
+
+    function drawWires(parts, channels, t) {
+      const switches = parts.filter((p) => p.type === 'switch' && p.channel);
+      const targets = parts.filter((p) => (p.type === 'gate' || p.type === 'dropper' || p.type === 'magnet' || p.type === 'fan') && p.channel);
+
+      for (const sw of switches) {
+        const ch = CHANNELS[sw.channel] || CHANNELS.A;
+        const active = !!channels[sw.channel];
+        for (const tgt of targets) {
+          if (tgt.channel !== sw.channel) continue;
+          ctx.save();
+          ctx.beginPath();
+          const midX = (sw.x + tgt.x) * 0.5;
+          const sag = Math.min(48, Math.abs(sw.x - tgt.x) * 0.14);
+          ctx.moveTo(sw.x, sw.y + 4);
+          ctx.quadraticCurveTo(midX, Math.max(sw.y, tgt.y) + sag, tgt.x, tgt.y);
+          ctx.strokeStyle = active ? ch.color : 'rgba(220, 232, 240, 0.22)';
+          ctx.lineWidth = active ? 3.2 : 2;
+          ctx.setLineDash(active ? [] : [6, 6]);
+          if (active) {
+            ctx.shadowColor = ch.color;
+            ctx.shadowBlur = 10;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Animated signal pulse bead traveling along active wire!
+          if (active) {
+            const u = (t * 1.4) % 1;
+            const bx = (1 - u) * (1 - u) * sw.x + 2 * (1 - u) * u * midX + u * u * tgt.x;
+            const by = (1 - u) * (1 - u) * (sw.y + 4) + 2 * (1 - u) * u * (Math.max(sw.y, tgt.y) + sag) + u * u * tgt.y;
+            ctx.fillStyle = '#fff8dc';
+            ctx.beginPath();
+            ctx.arc(bx, by, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawPlatform(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+
+      if (p.style === 'brick') {
+        const g = ctx.createLinearGradient(-hw, -hh, hw, hh);
+        g.addColorStop(0, '#804136');
+        g.addColorStop(1, '#582a23');
+        ctx.fillStyle = g;
+        ctx.fillRect(-hw, -hh, p.w, p.h);
+        // Mortar brick lines
+        ctx.strokeStyle = 'rgba(255, 226, 198, 0.14)';
+        ctx.lineWidth = 1;
+        for (let y = -hh + 12; y < hh; y += 12) {
+          ctx.beginPath();
+          ctx.moveTo(-hw, y);
+          ctx.lineTo(hw, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#361915';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-hw, -hh, p.w, p.h);
+        // Stone cap
+        ctx.fillStyle = '#a89f94';
+        ctx.fillRect(-hw - 1, -hh, p.w + 2, 5);
+      } else if (p.style === 'wood') {
+        const g = ctx.createLinearGradient(0, -hh, 0, hh);
+        g.addColorStop(0, '#8d5b34');
+        g.addColorStop(1, '#5e3b1f');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, p.h, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#c89b52';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // Rivets
+        ctx.fillStyle = '#e7b55a';
+        ctx.beginPath();
+        ctx.arc(-hw + 9, 0, 2.5, 0, Math.PI * 2);
+        ctx.arc(hw - 9, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.style === 'brass') {
+        const g = ctx.createLinearGradient(0, -hh, 0, hh);
+        g.addColorStop(0, '#f4cc74');
+        g.addColorStop(1, '#9d6b21');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, p.h, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#472c09';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        // Rooftop slate & terracotta shingle deck!
+        const g = ctx.createLinearGradient(0, -hh, 0, hh);
+        g.addColorStop(0, '#445968');
+        g.addColorStop(1, '#263744');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, p.h, 5);
+        ctx.fill();
+        // Terracotta shingle trim along top surface
+        ctx.fillStyle = '#c1553d';
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, Math.min(8, p.h * 0.36), [5, 5, 0, 0]);
+        ctx.fill();
+        // Shingle notches
+        ctx.strokeStyle = 'rgba(255,232,190,0.22)';
+        ctx.lineWidth = 1;
+        for (let x = -hw + 18; x < hw - 8; x += 18) {
+          ctx.beginPath();
+          ctx.moveTo(x, -hh);
+          ctx.lineTo(x, -hh + 7);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#14222b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, p.h, 5);
+        ctx.stroke();
+        // Brass end brackets
+        ctx.fillStyle = '#d9a449';
+        ctx.fillRect(-hw + 3, -hh + 8, 5, p.h - 11);
+        ctx.fillRect(hw - 8, -hh + 8, 5, p.h - 11);
+      }
+      ctx.restore();
+    }
+
+    function drawRamp(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const g = ctx.createLinearGradient(0, -hh, 0, hh);
+      g.addColorStop(0, '#f4ca72');
+      g.addColorStop(0.5, '#c4862e');
+      g.addColorStop(1, '#7a4d14');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, p.h, 5);
+      ctx.fill();
+      // Mahogany inlay strip
+      ctx.fillStyle = '#733b1d';
+      ctx.fillRect(-hw + 14, -hh + 3, p.w - 28, p.h - 6);
+      // Rivets
+      ctx.fillStyle = '#fff1cc';
+      for (const rx of [-hw + 8, hw - 8]) {
+        ctx.beginPath();
+        ctx.arc(rx, 0, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#3f2408';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, p.h, 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawConveyor(p, t) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const offset = state.mode === 'run' ? (p.beltOffset || 0) : ((t * 42 * (p.dir || 1)) % 24);
+
+      // Belt casing
+      ctx.fillStyle = '#3c2e22';
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, p.h, hh);
+      ctx.fill();
+      ctx.strokeStyle = '#e7b55a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Moving brass treads / chevrons
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-hw + 2, -hh + 2, p.w - 4, p.h - 4, hh - 2);
+      ctx.clip();
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 2;
+      const dir = p.dir || 1;
+      for (let x = -hw - 24; x < hw + 24; x += 24) {
+        const cx = x + offset;
+        ctx.beginPath();
+        ctx.moveTo(cx - 4 * dir, -4);
+        ctx.lineTo(cx + 3 * dir, 0);
+        ctx.lineTo(cx - 4 * dir, 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // End sprockets
+      const spin = offset * 0.14;
+      for (const sx of [-hw + hh, hw - hh]) {
+        ctx.save();
+        ctx.translate(sx, 0);
+        ctx.rotate(spin);
+        ctx.fillStyle = '#d49a3c';
+        ctx.beginPath();
+        ctx.arc(0, 0, hh - 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3b2509';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-(hh - 4), 0); ctx.lineTo(hh - 4, 0);
+        ctx.moveTo(0, -(hh - 4)); ctx.lineTo(0, hh - 4);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawSpring(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const bounce = Math.sin((p.anim || 0) * Math.PI) * 9;
+
+      // Subtle launch direction arrow in Edit mode
+      if (state.mode === 'edit') {
+        ctx.strokeStyle = 'rgba(248, 216, 142, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, -hh - 4);
+        ctx.lineTo(0, -hh - 44);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(248, 216, 142, 0.78)';
+        ctx.beginPath();
+        ctx.moveTo(0, -hh - 50);
+        ctx.lineTo(-6, -hh - 39);
+        ctx.lineTo(6, -hh - 39);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Base brass plate
+      ctx.fillStyle = '#a37126';
+      ctx.beginPath();
+      ctx.roundRect(-hw + 4, hh - 5, p.w - 8, 6, 3);
+      ctx.fill();
+
+      // Coiled copper spring
+      const topY = -hh - bounce;
+      ctx.strokeStyle = '#f2c56b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-hw + 14, hh - 4);
+      ctx.lineTo(hw - 14, (hh + topY) * 0.5 + 3);
+      ctx.lineTo(-hw + 14, (hh + topY) * 0.5 - 3);
+      ctx.lineTo(hw - 14, topY + 6);
+      ctx.stroke();
+
+      // Cushioned crimson launch pad
+      const padG = ctx.createLinearGradient(0, topY, 0, topY + 8);
+      padG.addColorStop(0, '#f06759');
+      padG.addColorStop(1, '#b82e23');
+      ctx.fillStyle = padG;
+      ctx.beginPath();
+      ctx.roundRect(-hw, topY, p.w, 8, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSeesaw(p) {
+      const halfLen = p.halfLen || 88;
+      const h = p.h || 14;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      // Ornate riveted fulcrum pedestal
+      ctx.fillStyle = '#4c606e';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-22, 34);
+      ctx.lineTo(22, 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#9db4c4';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#b9893d';
+      ctx.fillRect(-26, 30, 52, 6);
+
+      // Tilting plank
+      ctx.rotate(p.angle || 0);
+      const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      g.addColorStop(0, '#e9bb63');
+      g.addColorStop(1, '#99641c');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(-halfLen, -h * 0.5, halfLen * 2, h, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#43280a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Brass catapult end-cups!
+      ctx.fillStyle = '#cf6f42';
+      ctx.fillRect(-halfLen, -h * 0.5 - 5, 7, 6);
+      ctx.fillRect(halfLen - 7, -h * 0.5 - 5, 7, 6);
+
+      // Center brass pivot bolt
+      ctx.fillStyle = '#fff2cf';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#5c3c0e';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFan(p, powered, t) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const range = p.range || 285;
+      const halfW = p.halfWidth || 48;
+
+      // Airflow cone visualization
+      if (powered || state.mode === 'edit') {
+        const coneG = ctx.createLinearGradient(0, -hh, 0, -range);
+        coneG.addColorStop(0, powered ? 'rgba(130, 232, 224, 0.24)' : 'rgba(130, 232, 224, 0.08)');
+        coneG.addColorStop(1, 'rgba(130, 232, 224, 0)');
+        ctx.fillStyle = coneG;
+        ctx.beginPath();
+        ctx.moveTo(-hw + 4, -hh);
+        ctx.lineTo(-halfW, -range);
+        ctx.lineTo(halfW, -range);
+        ctx.lineTo(hw - 4, -hh);
+        ctx.closePath();
+        ctx.fill();
+
+        // Animated wind ribbons
+        const phase = state.mode === 'run' ? (p.fanPhase || 0) : t * 8;
+        ctx.strokeStyle = powered ? 'rgba(210, 250, 245, 0.55)' : 'rgba(210, 250, 245, 0.22)';
+        ctx.lineWidth = 1.8;
+        for (let i = -1; i <= 1; i++) {
+          const u = ((phase * 0.08 + (i + 1) * 0.33) % 1);
+          const y0 = -hh - 8 - u * (range - 50);
+          const x0 = i * (halfW * 0.48);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(x0 + Math.sin(u * 9) * 5, y0 - 20, x0, y0 - 38);
+          ctx.stroke();
+        }
+      }
+
+      // Copper turbine housing
+      const g = ctx.createLinearGradient(-hw, 0, hw, 0);
+      g.addColorStop(0, '#964928');
+      g.addColorStop(0.5, '#de8252');
+      g.addColorStop(1, '#843d1f');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, p.h, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#f4cc74';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Spinning brass blades along top intake
+      const bladeW = Math.abs(Math.cos(state.mode === 'run' ? (p.fanPhase || 0) : t * 7)) * (hw - 6) + 4;
+      ctx.fillStyle = '#f8d88e';
+      ctx.fillRect(-bladeW, -hh - 3, bladeW * 2, 5);
+
+      // Center indicator lamp
+      ctx.fillStyle = powered ? '#72f0e4' : '#4a5c66';
+      ctx.beginPath();
+      ctx.arc(0, 4, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMagnet(p, powered, t) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const range = p.range || 235;
+
+      // Field range halo
+      if (powered || state.mode === 'edit') {
+        const fg = ctx.createRadialGradient(0, hh + 12, 8, 0, hh + 12, range);
+        fg.addColorStop(0, powered ? 'rgba(98, 224, 215, 0.28)' : 'rgba(200, 215, 225, 0.06)');
+        fg.addColorStop(0.65, powered ? 'rgba(98, 224, 215, 0.08)' : 'rgba(200, 215, 225, 0.02)');
+        fg.addColorStop(1, 'rgba(98, 224, 215, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(0, hh + 12, range, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (powered) {
+          ctx.strokeStyle = 'rgba(130, 240, 232, 0.45)';
+          ctx.lineWidth = 1.6;
+          for (let k = 0; k < 3; k++) {
+            const rad = 24 + ((t * 55 + k * 42) % 120);
+            const alpha = Math.max(0, 1 - rad / 145);
+            ctx.strokeStyle = `rgba(130, 240, 232, ${(alpha * 0.55).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(0, hh + 8, rad, 0.25, Math.PI - 0.25);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Horseshoe copper-wound brass magnet body
+      ctx.fillStyle = '#b97b32';
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, p.h * 0.72, [10, 10, 2, 2]);
+      ctx.fill();
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Left & right magnetic poles
+      ctx.fillStyle = powered ? '#e05043' : '#6c5a57';
+      ctx.fillRect(-hw + 3, hh * 0.15, 13, hh * 0.9);
+      ctx.fillStyle = powered ? '#dbe7f0' : '#6c7780';
+      ctx.fillRect(hw - 16, hh * 0.15, 13, hh * 0.9);
+
+      // Channel badge if wired
+      if (p.channel) {
+        const ch = CHANNELS[p.channel];
+        ctx.fillStyle = ch.color;
+        ctx.beginPath();
+        ctx.arc(0, -3, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSwitch(p) {
+      const ch = CHANNELS[p.channel] || CHANNELS.A;
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const press = (p.pressAnim || 0) * 5;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      // Button plate
+      ctx.fillStyle = ch.color;
+      ctx.beginPath();
+      ctx.roundRect(-hw + 5, -hh - 3 + press, p.w - 10, 9 - press * 0.5, [4, 4, 0, 0]);
+      ctx.fill();
+      if (p.active) {
+        ctx.shadowColor = ch.color;
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = '#fff5dc';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      // Brass housing base
+      ctx.fillStyle = '#5c4b34';
+      ctx.beginPath();
+      ctx.roundRect(-hw, 0, p.w, hh + 4, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#e7b55a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Heavy weight requirement badge (e.g. "5kg")
+      if ((p.minMass || 0) >= 2.5) {
+        ctx.fillStyle = '#fff3d6';
+        ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('5kg+', 0, -hh - 7);
+      }
+      ctx.restore();
+    }
+
+    function drawGate(p) {
+      const ch = CHANNELS[p.channel] || CHANNELS.A;
+      const open = p.openProgress || 0;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+
+      // Retracting gate bar
+      const visLen = p.w * (1 - open * 0.92);
+      if (visLen > 4) {
+        ctx.fillStyle = '#2d404d';
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, visLen, p.h, 4);
+        ctx.fill();
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // Diagonal warning stripes
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, visLen, p.h, 4);
+        ctx.clip();
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 4;
+        for (let x = -hw - 16; x < -hw + visLen + 16; x += 18) {
+          ctx.beginPath();
+          ctx.moveTo(x, -hh);
+          ctx.lineTo(x + 10, hh);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Brass hinge mount
+      ctx.fillStyle = '#e7b55a';
+      ctx.beginPath();
+      ctx.arc(-hw + 3, 0, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = ch.color;
+      ctx.beginPath();
+      ctx.arc(-hw + 3, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDropper(p) {
+      const ch = CHANNELS[p.channel] || CHANNELS.B;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const hw = p.w * 0.5, hh = p.h * 0.5;
+      const openSpread = p.dropped ? 12 : 0;
+
+      // Brass crane box
+      ctx.fillStyle = '#384c59';
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, p.w, 24, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#e7b55a';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Channel indicator light
+      ctx.fillStyle = ch.color;
+      ctx.beginPath();
+      ctx.arc(0, -hh + 12, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mechanical jaws
+      ctx.strokeStyle = '#e7b55a';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, 2);
+      ctx.lineTo(-18 - openSpread, 18);
+      ctx.lineTo(-10 - openSpread, 24);
+      ctx.moveTo(14, 2);
+      ctx.lineTo(18 + openSpread, 18);
+      ctx.lineTo(10 + openSpread, 24);
+      ctx.stroke();
+
+      // Held 5kg iron weight (before release)
+      if (!p.dropped) {
+        drawWeightBall(0, 18, 17, 0);
+      }
+      ctx.restore();
+    }
+
+    function drawDominoTile(bx, by, w, h, angle) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(angle);
+      const g = ctx.createLinearGradient(-w * 0.5, -h, w * 0.5, 0);
+      g.addColorStop(0, '#fbf2dc');
+      g.addColorStop(1, '#d8c298');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.5, -h, w, h, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#7c5924';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Postal red wax pips
+      ctx.fillStyle = '#d9483b';
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.75, 2.3, 0, Math.PI * 2);
+      ctx.arc(0, -h * 0.28, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#b9893d';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.4, -h * 0.5);
+      ctx.lineTo(w * 0.4, -h * 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBumper(p) {
+      const r = p.r || 22;
+      const pulse = p.pulse || 0;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (pulse > 0) {
+        ctx.strokeStyle = `rgba(248, 216, 142, ${(pulse * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + (1 - pulse) * 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(-5, -5, 2, 0, 0, r);
+      g.addColorStop(0, '#ff8778');
+      g.addColorStop(0.65, '#d94436');
+      g.addColorStop(1, '#8c2017');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + pulse * 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Inner brass star ring
+      ctx.fillStyle = '#f8d88e';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5c370c';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawChute(c, t, delivered, total) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      const hw = c.w * 0.5, hh = c.h * 0.5;
+      const pulse = c.pulse || 0;
+
+      // Emerald-brass suction glow
+      const glowR = 46 + Math.sin(t * 3.5) * 4 + pulse * 18;
+      const gg = ctx.createRadialGradient(0, 0, 8, 0, 0, glowR);
+      gg.addColorStop(0, 'rgba(104, 232, 184, 0.42)');
+      gg.addColorStop(1, 'rgba(104, 232, 184, 0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Waving crimson postal pennant above chute
+      const wave = Math.sin(t * 5) * 3;
+      ctx.strokeStyle = '#e7b55a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(hw - 6, -hh);
+      ctx.lineTo(hw - 6, -hh - 26);
+      ctx.stroke();
+      ctx.fillStyle = '#e05043';
+      ctx.beginPath();
+      ctx.moveTo(hw - 6, -hh - 26);
+      ctx.quadraticCurveTo(hw + 12, -hh - 22 + wave, hw + 22, -hh - 19 + wave);
+      ctx.lineTo(hw - 6, -hh - 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Riveted brass dispatch hopper
+      const bg = ctx.createLinearGradient(-hw, -hh, hw, hh);
+      bg.addColorStop(0, '#f0c46c');
+      bg.addColorStop(0.5, '#c1842a');
+      bg.addColorStop(1, '#7a4d14');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, c.w, c.h, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#472a07';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Dark pneumatic tube mouth
+      ctx.fillStyle = '#0e2426';
+      ctx.beginPath();
+      ctx.roundRect(-hw + 8, -hh + 8, c.w - 16, c.h - 16, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#5ed6b2';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Animated inward chevrons / badge
+      ctx.fillStyle = '#8af2cc';
+      ctx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('POST', 0, -4);
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#fff5d6';
+      ctx.fillText(`${delivered}/${total}`, 0, 14);
+      ctx.restore();
+    }
+
+    function drawHazard(h, t) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      const hw = h.w * 0.5, hh = h.h * 0.5;
+      // Glowing chimney ember vent
+      const g = ctx.createLinearGradient(0, -hh - 18, 0, hh);
+      g.addColorStop(0, 'rgba(240, 86, 56, 0)');
+      g.addColorStop(0.55, 'rgba(240, 86, 56, 0.35)');
+      g.addColorStop(1, '#b82a1e');
+      ctx.fillStyle = g;
+      ctx.fillRect(-hw, -hh - 16, h.w, h.h + 16);
+
+      // Cast-iron grate
+      ctx.fillStyle = '#2d2324';
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, h.w, h.h, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#e05043';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Rising animated heat wisps
+      ctx.strokeStyle = 'rgba(255, 168, 110, 0.6)';
+      ctx.lineWidth = 2;
+      for (let x = -hw + 16; x <= hw - 16; x += 22) {
+        const yOff = ((t * 36 + x) % 24);
+        ctx.beginPath();
+        ctx.moveTo(x, -hh - yOff);
+        ctx.lineTo(x + Math.sin(t * 6 + x) * 4, -hh - yOff - 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWeightBall(x, y, r, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle || 0);
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 2, 0, 0, r);
+      g.addColorStop(0, '#7c8f9e');
+      g.addColorStop(0.55, '#43515c');
+      g.addColorStop(1, '#1e272e');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9bb0bf';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Stencil "5kg"
+      ctx.fillStyle = '#f2d085';
+      ctx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5kg', 0, 1);
+      ctx.restore();
+    }
+
+    function drawParcelBall(b, t) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      // Gold goal halo so players know immediately which parcels must reach the chute!
+      if (b.goal) {
+        ctx.strokeStyle = `rgba(248, 216, 142, ${(0.55 + 0.25 * Math.sin(t * 5)).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.rotate(b.angle || 0);
+      const g = ctx.createRadialGradient(-4, -5, 2, 0, 0, b.r);
+      if (b.goal) {
+        g.addColorStop(0, '#f3c17a');
+        g.addColorStop(0.6, '#c8733a');
+        g.addColorStop(1, '#7a3c19');
+      } else {
+        g.addColorStop(0, '#cad9e3');
+        g.addColorStop(0.6, '#7b92a3');
+        g.addColorStop(1, '#3e515e');
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = b.goal ? '#ffe8b0' : '#b8cad6';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Leather strap + wax seal
+      ctx.strokeStyle = 'rgba(65, 32, 12, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-b.r + 2, 0);
+      ctx.lineTo(b.r - 2, 0);
+      ctx.stroke();
+      ctx.fillStyle = b.goal ? '#e04638' : '#34b8ad';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMailBot(b, t) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      const dir = b.dir || 1;
+      const phase = b.walkPhase || 0;
+
+      // Goal halo ring
+      if (b.goal) {
+        ctx.strokeStyle = `rgba(248, 216, 142, ${(0.55 + 0.25 * Math.sin(t * 5)).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Direction arrow hint in Edit mode
+      if (state.mode === 'edit') {
+        ctx.fillStyle = 'rgba(248, 216, 142, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(dir * (b.r + 18), 0);
+        ctx.lineTo(dir * (b.r + 9), -5);
+        ctx.lineTo(dir * (b.r + 9), 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Wind-up brass key on back!
+      const keySpin = Math.abs(Math.cos(phase * 0.7)) * 6 + 2;
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-dir * (b.r - 2), -1);
+      ctx.lineTo(-dir * (b.r + 7), -1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(-dir * (b.r + 9), -1, 3.2, keySpin, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Little marching brass feet
+      const stepL = Math.sin(phase) * 3.5;
+      ctx.fillStyle = '#8c5a18';
+      ctx.beginPath();
+      ctx.roundRect(-8 + stepL, b.r - 5, 7, 5, 2);
+      ctx.roundRect(1 - stepL, b.r - 5, 7, 5, 2);
+      ctx.fill();
+
+      // Stubby rounded brass chassis
+      const bg = ctx.createRadialGradient(-4, -6, 2, 0, 0, b.r);
+      bg.addColorStop(0, '#fae09a');
+      bg.addColorStop(0.55, '#d69c3d');
+      bg.addColorStop(1, '#855515');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(-b.r + 1, -b.r + 1, b.r * 2 - 2, b.r * 2 - 4, 11);
+      ctx.fill();
+      ctx.strokeStyle = '#4e310a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Glowing amber visor + eyes looking forward
+      const vx = dir * 3;
+      ctx.fillStyle = '#1b2b38';
+      ctx.beginPath();
+      ctx.roundRect(vx - 8, -9, 16, 8, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffd566';
+      ctx.beginPath();
+      ctx.arc(vx - 3 + dir * 1.5, -5, 2.3, 0, Math.PI * 2);
+      ctx.arc(vx + 3.5 + dir * 1.5, -5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny cream mail envelope with crimson wax seal on front belly!
+      ctx.fillStyle = '#fbf0d9';
+      ctx.fillRect(vx - 5, 2, 10, 7);
+      ctx.fillStyle = '#d9483b';
+      ctx.beginPath();
+      ctx.arc(vx, 5.5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawTrails(trails, isGhost) {
+      for (const tr of trails) {
+        const pts = tr.points;
+        if (!pts || pts.length < 2) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        if (isGhost) {
+          ctx.strokeStyle = tr.kind === 'weight'
+            ? 'rgba(164, 192, 212, 0.42)'
+            : 'rgba(248, 216, 142, 0.56)';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([6, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Timing beads every ~0.4s
+          ctx.fillStyle = 'rgba(248, 216, 142, 0.65)';
+          for (let i = 10; i < pts.length; i += 12) {
+            ctx.beginPath();
+            ctx.arc(pts[i].x, pts[i].y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Lost marker X
+          if (tr.lost) {
+            const ex = Math.max(18, Math.min(WORLD_W - 18, tr.endX));
+            const ey = Math.max(18, Math.min(WORLD_H - 18, tr.endY));
+            ctx.strokeStyle = '#ff7266';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(ex - 6, ey - 6); ctx.lineTo(ex + 6, ey + 6);
+            ctx.moveTo(ex + 6, ey - 6); ctx.lineTo(ex - 6, ey + 6);
+            ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = tr.kind === 'weight'
+            ? 'rgba(175, 200, 220, 0.45)'
+            : 'rgba(255, 226, 150, 0.52)';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawSelectionGizmo(p) {
+      const meta = TOOL_META[p.type] || {};
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+      const hw = (meta.w || 56) * 0.5 + 8;
+      const hh = (meta.h || 28) * 0.5 + 8;
+      ctx.strokeStyle = '#f8d88e';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, hw * 2, hh * 2, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Tactile Rotate Handle on rotatable parts!
+      if (meta.rotatable) {
+        const h = getRotateHandlePos(p);
+        ctx.save();
+        ctx.strokeStyle = '#f8d88e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(h.x, h.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#182f3e';
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f8d88e';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8d88e';
+        ctx.font = '800 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↻', h.x, h.y + 0.5);
+        ctx.restore();
+      }
+    }
+
+    function renderFrame(t) {
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      drawBackground(t);
+
+      const lv = currentLevel();
+      const sim = state.sim;
+      const channels = sim ? sim.channels : { A: false, B: false, C: false };
+
+      // Build unified part list for rendering
+      let allParts = [];
+      let chutes = [];
+      let hazards = [];
+      let dominoes = [];
+      let bodies = [];
+      let totalGoals = 0;
+      let delivered = 0;
+
+      if (sim) {
+        allParts = sim.parts;
+        chutes = sim.chutes;
+        hazards = sim.hazards;
+        dominoes = sim.dominoes;
+        bodies = sim.bodies;
+        totalGoals = sim.totalGoals;
+        delivered = sim.deliveredCount;
+      } else {
+        for (const fp of lv.fixedParts) {
+          if (fp.type === 'chute') chutes.push(fp);
+          else if (fp.type === 'hazard') hazards.push(fp);
+          else allParts.push({ ...fp, isUser: false });
+        }
+        for (const up of state.userParts) {
+          if (up.type === 'spawn_bot' || up.type === 'spawn_parcel' || up.type === 'spawn_weight') {
+            const kind = up.type.replace('spawn_', '');
+            bodies.push({
+              kind,
+              x: up.x, y: up.y, dir: up.dir || 1,
+              r: kind === 'weight' ? 18 : kind === 'bot' ? 16 : 15,
+              goal: kind !== 'weight',
+              angle: 0, walkPhase: t * 2,
+            });
+          } else if (up.type === 'domino') {
+            const count = 3, spacing = 28, h = 52, w = 11;
+            const startX = up.x - ((count - 1) * spacing) / 2;
+            const baseY = up.y + h / 2;
+            for (let i = 0; i < count; i++) {
+              dominoes.push({ bx: startX + i * spacing, by: baseY, w, h, angle: 0 });
+            }
+          } else {
+            const def = PART_CATALOG[up.type] || {};
+            allParts.push({ ...def, ...up, isUser: true });
+          }
+        }
+        for (const a of lv.actors) {
+          bodies.push({
+            ...a,
+            r: a.r || (a.kind === 'weight' ? 18 : a.kind === 'bot' ? 16 : 15),
+            goal: a.goal !== undefined ? a.goal : (a.kind !== 'weight'),
+            angle: 0, walkPhase: t * 2,
+          });
+        }
+        totalGoals = bodies.filter((b) => b.goal).length;
+      }
+
+      // 1. Telegraph wires behind machinery
+      drawWires(allParts, channels, t);
+
+      // 2. Ghost trails from previous run (in Edit mode) OR live trails (in Run mode)
+      if (state.mode === 'edit' && state.showGhost && state.ghostTrails.length > 0) {
+        drawTrails(state.ghostTrails, true);
+      } else if (sim) {
+        drawTrails(sim.bodies.map((b) => ({ kind: b.kind, points: b.trail })), false);
+      }
+
+      // 3. Hazards & Chutes
+      for (const h of hazards) drawHazard(h, t);
+      for (const c of chutes) drawChute(c, t, delivered, totalGoals);
+
+      // 4. Fans & Magnets (draw fields before platforms/actors)
+      for (const p of allParts) {
+        const powered = sim ? sim.isPartPowered(p) : (p.type === 'magnet' ? !p.invert : !p.channel);
+        if (p.type === 'fan') drawFan(p, powered, t);
+        else if (p.type === 'magnet') drawMagnet(p, powered, t);
+      }
+
+      // 5. Platforms, Ramps, Conveyors, Springs, Seesaws, Switches, Gates, Droppers, Bumpers
+      for (const p of allParts) {
+        if (p.type === 'platform') drawPlatform(p);
+        else if (p.type === 'ramp') drawRamp(p);
+        else if (p.type === 'conveyor') drawConveyor(p, t);
+        else if (p.type === 'spring') drawSpring(p);
+        else if (p.type === 'seesaw') drawSeesaw(p);
+        else if (p.type === 'switch') drawSwitch(p);
+        else if (p.type === 'gate') drawGate(p);
+        else if (p.type === 'dropper') drawDropper(p);
+        else if (p.type === 'bumper') drawBumper(p);
+      }
+
+      // 6. Dominoes
+      for (const d of dominoes) {
+        drawDominoTile(d.bx, d.by, d.w, d.h, d.angle);
+      }
+
+      // 7. Autonomous Actors (Bots, Parcels, Weights)
+      for (const b of bodies) {
+        if (b.delivered || b.lost) continue;
+        if (b.kind === 'bot') drawMailBot(b, t);
+        else if (b.kind === 'weight') drawWeightBall(b.x, b.y, b.r, b.angle);
+        else drawParcelBall(b, t);
+      }
+
+      // 8. Selection Gizmo in Edit mode
+      const sel = getSelectedPart();
+      if (sel) drawSelectionGizmo(sel);
+
+      // 9. Visual particles
+      for (const pt of state.particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * alpha + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ============================================================
+    // MAIN FIXED-TIMESTEP ANIMATION LOOP
+    // ============================================================
+    let lastTs = 0;
+    let accum = 0;
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const frameDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      state.bgTime += frameDt;
+
+      // Update visual particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.vy += 320 * frameDt;
+        pt.x += pt.vx * frameDt;
+        pt.y += pt.vy * frameDt;
+        pt.life -= frameDt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // Fixed-timestep deterministic simulation
+      if (state.mode === 'run' && state.sim && state.sim.status === 'running') {
+        accum += frameDt * state.speed;
+        let steps = 0;
+        const maxSteps = state.speed === 2 ? 8 : 5;
+        while (accum >= DT && steps < maxSteps && state.sim.status === 'running') {
+          state.sim.step();
+          accum -= DT;
+          steps++;
+        }
+        handleSimEvents(state.sim);
+        syncUI();
+
+        if (state.sim.status === 'won') {
+          state.ghostTrails = state.sim.getGhostTrails();
+          onLevelWon(state.sim);
+        } else if (state.sim.status === 'failed') {
+          state.ghostTrails = state.sim.getGhostTrails();
+          elFailMsg.textContent = state.sim.failReason || 'Contraption misfired—adjust and try again!';
+          elFailToast.classList.remove('hidden');
+        }
+      } else {
+        accum = 0;
+      }
+
+      renderFrame(state.bgTime);
+      requestAnimationFrame(loop);
+    }
+
+    // HiDPI crisp canvas scaling
+    function resizeCanvas() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = WORLD_W * dpr;
+      canvas.height = WORLD_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Boot Level 1
+    loadLevel(0, false);
+    requestAnimationFrame(loop);
+
+    // Register Service Worker for offline PWA installability
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>

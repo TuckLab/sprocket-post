@@ -1,0 +1,23 @@
+{
+  "name": "Sprocket Post",
+  "short_name": "Sprocket Post",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12232f",
+  "theme_color": "#12232f",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
